@@ -26,6 +26,12 @@ nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:1p
 nav button{background:none;font-size:15px;padding:8px 2px}nav button[aria-current=page]{background:var(--go);color:var(--on)}
 .card{background:var(--card);border-radius:26px;overflow:hidden}.pad{padding:18px;display:grid;gap:14px}
 .who{display:flex;gap:14px;align-items:center}.who svg{flex:none;width:88px;height:88px;border-radius:26px}.who>div{flex:1;overflow-wrap:anywhere}
+.av{position:relative;width:88px;height:88px}.who>.av{flex:none;margin-right:6px}.av .ph{width:88px;height:88px;border-radius:26px}.av .ph+.ph{position:absolute;right:-8px;bottom:-8px;width:44px;height:44px;border-radius:50%;border:3px solid var(--card)}
+.ph{display:block;padding:0;min-height:0;border-radius:0;overflow:hidden;background:var(--soft)}.ph img,.ph svg{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}.who .ph svg{width:100%;height:100%;border-radius:0}
+.hero{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:clamp(180px,52vw,300px)}.hero .ph{width:100%;height:100%}.hero svg{object-fit:contain}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tiles>div{display:grid;gap:8px;align-content:start}.tiles .ph,.empty{width:100%;aspect-ratio:1;border-radius:20px}.empty{display:grid;place-items:center;background:var(--soft);color:var(--mute);text-align:center;padding:12px}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid #2F7FC1;outline-offset:2px}
+dialog{border:0;padding:0;background:none;max-width:min(94vw,900px)}dialog::backdrop{background:rgba(10,14,11,.85)}dialog img{display:block;max-width:100%;max-height:76vh;border-radius:20px;margin:0 auto 12px}dialog button{width:100%}
 .tag{display:inline-block;border-radius:12px;padding:4px 11px;font-size:14px;font-weight:600;background:var(--mint)}
 .why{border-radius:16px;padding:11px 14px;font-size:15px}.why b{display:block}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}legend{font-weight:600;padding:0 0 8px}
@@ -49,6 +55,7 @@ label.f{display:grid;gap:6px;font-weight:600}.two{display:grid;grid-template-col
 </section>
 </main>
 <nav aria-label="Разделы"><button data-go="walks">Гулять</button><button data-go="pairs">Пары</button><button data-go="friends">Друзья</button><button data-go="me">Мы</button></nav>
+<dialog id="big" aria-label="Фото"><img id="bigimg" alt=""><button id="bigx">Закрыть</button></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 // Адрес базы и открытый ключ (publishable). Секретный ключ сюда вписывать нельзя.
@@ -74,7 +81,7 @@ goal:['Кого ищете',['Друга собаке','Компанию себ�
 time:['Когда гуляете',['Утром','Днём','Вечером','Поздно'],1],
 mood:['Настрой на прогулке',['Поболтать','Можно молча','Как пойдёт']]};
 const TXT={dog:['Кличка',30],breed:['Порода',40],owner:['Как вас зовут',30],area:['Город и район, без адреса',60],tg:['Имя в Telegram',33]};
-const KEY='ryadom.draft',st={me:null,draft:{},people:[],reqs:[],tg:{},uid:'',ready:false,walks:[],places:{},joins:[],walksOff:false,w:{when:'now',at:'',place:'',only:false}};let tab='',sb=null;
+const KEY='ryadom.draft',st={me:null,draft:{},people:[],reqs:[],tg:{},uid:'',ready:false,walks:[],places:{},joins:[],walksOff:false,ph:{},url:{},photosOn:false,w:{when:'now',at:'',place:'',only:false}};let tab='',sb=null;
 try{st.draft=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st.draft))}catch{}};
 // Only known fields with known shapes get in: profiles come from other people.
@@ -106,7 +113,11 @@ if(both(a.goal,b.goal).length)n+=1;if(both(a.goal,b.goal).includes(1))me.push('�
 if(a.area&&a.area.toLowerCase()===b.area.toLowerCase()){n+=2;me.push('живёте в одном районе')}
 return{n,dog,me,care,word:n>=10?'Очень подходите':n>=6?'Подходите':'Можно попробовать'}};
 const cap=a=>{const s=a.join(', ');return s?s[0].toUpperCase()+s.slice(1)+'.':''};
-const head=(p,extra='')=>`<div class="who">${face(p)}<div><h2>${esc(p.dog)} и ${esc(p.owner)}</h2><p class="mute">${esc(p.breed||'Порода не указана')}, ${years(p.age)}${p.area?'. '+esc(p.area):''}</p>${extra}</div></div>`;
+const urlOf=(p,k)=>{const v=st.ph[p.id]?.[k];return v?st.url[p.id+'/'+k+'.jpg']?.u:''};
+const photo=(p,k)=>{const u=urlOf(p,k);return u?`<button type="button" class="ph" data-big="${esc(u)}" aria-label="Открыть фото: ${esc(p[k])}"><img src="${esc(u)}" alt="${esc(p[k])}" loading="lazy"></button>`:''};
+const avatar=p=>`<div class="av">${photo(p,'dog')||`<div class="ph">${face(p)}</div>`}${photo(p,'owner')}</div>`;
+const hero=p=>{const a=photo(p,'dog'),b=photo(p,'owner');return a||b?`<div class="hero">${a||`<div class="ph" style="background:${BG[p.fur]}">${face(p)}</div>`}${b}</div>`:''};
+const head=(p,extra='',big)=>`<div class="who">${big?'':avatar(p)}<div><h2>${esc(p.dog)} и ${esc(p.owner)}</h2><p class="mute">${esc(p.breed||'Порода не указана')}, ${years(p.age)}${p.area?'. '+esc(p.area):''}</p>${extra}</div></div>`;
 const byId=i=>st.people.find(p=>p.id===i),other=q=>q.from_id===st.uid?q.to_id:q.from_id;
 const needMe='<div class="card"><div class="pad"><h2>Сначала ваша анкета</h2><p>По ней подберём, кто вам подойдёт. Соседи увидят вас сразу после сохранения.</p><button class="go" data-go="me">Заполнить</button></div></div>';
 const near=p=>p.area.trim().toLowerCase()===st.me.area.trim().toLowerCase();
@@ -116,7 +127,7 @@ const drawPairs=()=>{
 if(!st.ready)return $('pairs').innerHTML='';
 if(!st.me)return $('pairs').innerHTML=needMe;
 const busy=new Set(st.reqs.map(other)),list=st.people.filter(p=>!busy.has(p.id)).map(p=>[p,match(st.me,p)]).sort((a,b)=>near(b[0])-near(a[0])||b[1].n-a[1].n);
-$('pairs').innerHTML=list.map(([p,m])=>`<article class="card"><div class="pad">${head(p,`<div style="margin-top:7px"><span class="tag">${m.word}</span></div>`)}${m.dog.length?`<p class="why" style="background:var(--mint)"><b>Собакам</b>${esc(cap(m.dog))}</p>`:''}${m.me.length?`<p class="why" style="background:var(--sand)"><b>Вам</b>${esc(cap(m.me))}</p>`:''}${m.care.length?`<p class="why" style="background:var(--warn)"><b>Обратите внимание</b>${esc(m.care.join(' '))}</p>`:''}<button class="go" data-act="ask" data-id="${p.id}">Познакомиться</button>${danger(p)}</div></article>`).join('')+(list.length?'':'<div class="card"><div class="pad"><h2>Пока новых соседей нет</h2><p>Они появятся здесь сами, как только заполнят анкету.</p></div></div>')+invite};
+$('pairs').innerHTML=list.map(([p,m])=>`<article class="card">${hero(p)}<div class="pad">${head(p,`<div style="margin-top:7px"><span class="tag">${m.word}</span></div>`,!!hero(p))}${m.dog.length?`<p class="why" style="background:var(--mint)"><b>Собакам</b>${esc(cap(m.dog))}</p>`:''}${m.me.length?`<p class="why" style="background:var(--sand)"><b>Вам</b>${esc(cap(m.me))}</p>`:''}${m.care.length?`<p class="why" style="background:var(--warn)"><b>Обратите внимание</b>${esc(m.care.join(' '))}</p>`:''}<button class="go" data-act="ask" data-id="${p.id}">Познакомиться</button>${danger(p)}</div></article>`).join('')+(list.length?'':'<div class="card"><div class="pad"><h2>Пока новых соседей нет</h2><p>Они появятся здесь сами, как только заполнят анкету.</p></div></div>')+invite};
 const hello=p=>`Привет, ${p.owner}! Мы ${st.me.owner} и ${st.me.dog}, познакомились в «Рядом». Погуляем вместе? Для начала на поводках, где-нибудь в парке.`;
 const drawFriends=()=>{
 if(!st.ready)return $('friends').innerHTML='<div class="card"><div class="pad"><p>Загружаем…</p></div></div>';
@@ -151,7 +162,15 @@ const base={ears:0,fur:0,size:1,energy:1,mood:2,sex:0,goal:[0,1],likes:[],time:[
 const read=()=>{const d=new FormData($('form')),o={};for(const k in TXT)o[k]=d.get(k)||'';o.age=d.get('age')||'';o.adult=d.has('adult');for(const k in Q)o[k]=Q[k][2]?d.getAll(k).map(Number):d.has(k)?Number(d.get(k)):undefined;return o};
 const drawForm=()=>{const v={...base,...st.me,...st.draft};
 $('form').innerHTML=`<div class="card"><div class="pad"><div class="who"><div id="prev" style="flex:none">${face(v)}</div><h2>Собака</h2></div>${ask('ears',v)}${ask('fur',v)}<div class="two">${text('dog',v)}${text('breed',v)}<label class="f" for="age">Возраст, лет<input id="age" name="age" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(v.age??'')}"></label></div>${['sex','size','energy','dogs','likes','vac'].map(k=>ask(k,v)).join('')}</div></div><div class="card"><div class="pad"><h2>Вы</h2><div class="two">${text('owner',v)}${text('area',v)}</div>${['goal','time','mood'].map(k=>ask(k,v)).join('')}${text('tg',v)}<p class="mute">Анкету видят участники «Рядом». Telegram увидят только те, с кем вы оба согласились познакомиться. Не пишите адрес и телефон.</p><label class="row" for="adult" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" id="adult" name="adult" style="width:24px;height:24px;flex:none;accent-color:var(--go)" ${v.adult||st.me?'checked':''}><span>Мне есть 18 лет</span></label></div></div><button class="go" type="submit" style="min-height:58px">Сохранить анкету</button>`};
-const drawMine=()=>{$('metitle').textContent=st.me?'Ваша анкета':'Расскажите о вас двоих';$('mine').innerHTML=st.me?`<div class="card"><div class="pad">${head(st.me)}<p>Вас уже видят соседи.</p><button class="go" data-act="invite">Скопировать приглашение</button><details><summary class="mute" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Удалить анкету</summary><p>Анкета, Telegram и все знакомства удалятся навсегда.</p><button data-act="wipe" style="margin-top:10px">Да, удалить</button></details></div></div>`:''};
+const tile=(k,t)=>{const has=st.ph[st.uid]?.[k];return`<div>${photo(st.me,k)||`<div class="empty">${t}</div>`}<label class="btn pick ${has?'':'go'}">${has?'Заменить':'Добавить'}<input type="file" id="file-${k}" data-photo="${k}" accept="image/*" aria-label="${t}: выбрать"></label>${has?`<button data-act="unphoto" data-id="${k}">Удалить</button>`:''}</div>`};
+const tiles=()=>`<div class="tiles">${tile('dog','Фото собаки')}${tile('owner','Ваше фото')}</div><p class="mute">Фото видят все участники «Рядом», добавлять их необязательно. Выбирайте снимки, где не видно дома и номера телефона, и только свои.</p>`;
+// Redrawing on a canvas shrinks the picture and drops its metadata, location included.
+const shrink=async f=>{const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();
+let side=1000;for(let n=0;n<6;n++){const z=Math.min(1,side/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*z));c.height=Math.max(1,Math.round(i.naturalHeight*z));
+const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(b&&b.size<480000)return b;side*=.8}
+throw new Error('too big')}finally{URL.revokeObjectURL(u)}};
+const drawMine=()=>{$('metitle').textContent=st.me?'Ваша анкета':'Расскажите о вас двоих';$('mine').innerHTML=st.me?`<div class="card"><div class="pad">${head(st.me)}<p>Вас уже видят соседи.</p>${st.photosOn?tiles():''}<button class="go" data-act="invite">Скопировать приглашение</button><details><summary class="mute" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Удалить анкету</summary><p>Анкета, Telegram и все знакомства удалятся навсегда.</p><button data-act="wipe" style="margin-top:10px">Да, удалить</button></details></div></div>`:''};
 let tt;const say=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
 const show=(t,top=true)=>{tab=t;for(const x of['walks','pairs','friends','me'])$('v-'+x).hidden=x!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({walks:drawWalks,pairs:drawPairs,friends:drawFriends,me:()=>{drawMine();drawForm()}})[t]();if(top)scrollTo(0,0)};
 const invitation=()=>'Я ищу компанию для прогулок с собакой. Заполни анкету, и увидишь, кто из соседей вам подходит:\n'+location.href.split('#')[0];
@@ -159,12 +178,16 @@ const copy=async(s,ok,fallback)=>{try{await navigator.clipboard.writeText(s);say
 const wait=(t,retry)=>{$('wait').hidden=!t;$('waittext').textContent=t||'';$('retry').hidden=!retry};
 const ok=r=>{if(r.error)throw r.error;return r.data};
 const problem=e=>{console.error(e);if(e?.code==='42501')return say('Не получилось. Возможно, на сегодня заявок достаточно.');if(e?.code==='23505')return say('Заявка уже отправлена');say('Нет связи. Попробуйте ещё раз.')};
+// Private photos open through links that live for an hour; they are renewed ahead of time.
+const sign=async()=>{const need=[];for(const id in st.ph)for(const k of['dog','owner']){const v=st.ph[id][k],path=id+'/'+k+'.jpg',c=st.url[path];if(v&&!(c&&c.v===v&&c.t>Date.now()))need.push([path,v])}
+for(let i=0;i<need.length;i+=100){const part=need.slice(i,i+100),r=await sb.storage.from('photos').createSignedUrls(part.map(x=>x[0]),3600);if(r.error){console.error(r.error);continue}
+r.data.forEach((x,n)=>{st.url[part[n][0]]={u:/^https?:\/\//.test(x.signedUrl||'')?x.signedUrl:'',v:part[n][1],t:Date.now()+(x.signedUrl?3e6:6e4)}})}};
 let loading=null;
 const load=()=>loading??=(async()=>{try{
 const[p,q,c]=(await Promise.all([sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(500),sb.from('requests').select('*'),sb.from('contacts').select('*')])).map(ok);
 st.tg={};for(const x of c)if(/^[A-Za-z]\w{3,31}$/.test(x.tg))st.tg[x.id]=x.tg;
 const all=p.map(clean).filter(Boolean);st.me=all.find(x=>x.id===st.uid)||null;if(st.me)st.me.tg=st.tg[st.uid]||'';
-st.people=all.filter(x=>x.id!==st.uid);st.reqs=q;st.ready=true;
+st.people=all.filter(x=>x.id!==st.uid);st.reqs=q;st.photosOn=p.some(x=>'dog_photo'in x)||(!p.length&&st.photosOn);st.ph={};for(const x of p)st.ph[x.id]={dog:Number(x.dog_photo)||0,owner:Number(x.owner_photo)||0};await sign();st.ready=true;
 const ws=await Promise.all(['walks','walk_places','walk_joins'].map(t=>sb.from(t).select('*')));st.walksOff=ws.some(x=>x.error);
 if(!st.walksOff){st.walks=ws[0].data;st.places={};for(const x of ws[1].data)st.places[x.id]=String(x.place);st.joins=ws[2].data}
 const n=q.filter(x=>x.status==='new'&&x.to_id===st.uid&&byId(x.from_id)).length;document.querySelector('nav [data-go=friends]').textContent='Друзья'+(n?' ('+n+')':'');
@@ -173,6 +196,7 @@ const paint=()=>({walks:drawWalks,pairs:drawPairs,friends:drawFriends,me:drawMin
 const act=async f=>{try{ok(await f());await load();paint();return true}catch(e){problem(e);return false}};
 document.addEventListener('click',async e=>{
 const g=e.target.closest('[data-go]');if(g)return show(g.dataset.go);
+const z=e.target.closest('[data-big]');if(z){$('bigimg').src=z.dataset.big;$('bigimg').alt=z.querySelector('img').alt;$('big').showModal();return}
 const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const id=b.dataset.id,p=byId(id),a=b.dataset.act;
 if(a==='hello')return copy(hello(p),'Сообщение скопировано');
 if(a==='invite')return copy(invitation(),'Приглашение скопировано. Вставьте его в чат.');
@@ -186,8 +210,14 @@ if(a==='leave')await act(()=>sb.from('walk_joins').delete().eq('walker_id',id).e
 if(a==='block'||a==='report'){const why=$('why-'+id).value.trim();
 if(a==='report'&&!why){say('Напишите, что случилось');$('why-'+id).focus()}
 else if(a==='block'||await act(()=>sb.from('reports').insert({who_id:id,reason:why})))if(await act(()=>sb.from('blocks').insert({who_id:id})))say('Готово. Вы больше не видите друг друга.')}
-if(a==='wipe'&&await act(()=>sb.from('profiles').delete().eq('id',st.uid))){st.draft={};save();show('me');say('Анкета удалена')}
+if(a==='unphoto'&&await act(async()=>{const x=await sb.storage.from('photos').remove([st.uid+'/'+id+'.jpg']);return x.error?x:sb.from('profiles').update({[id+'_photo']:0}).eq('id',st.uid)}))say('Фото удалено');
+if(a==='wipe'&&(!st.photosOn||await act(()=>sb.storage.from('photos').remove([st.uid+'/dog.jpg',st.uid+'/owner.jpg'])))&&await act(()=>sb.from('profiles').delete().eq('id',st.uid))){st.draft={};save();show('me');say('Анкета удалена')}
 b.disabled=false});
+$('big').onclick=()=>$('big').close();
+$('mine').addEventListener('change',async e=>{const k=e.target.dataset.photo,f=e.target.files?.[0];if(!k||!f)return;
+document.querySelectorAll('[data-photo]').forEach(x=>x.disabled=true);say('Загружаем фото…');let b;
+try{b=await shrink(f)}catch(x){console.error(x);drawMine();return say('Этот файл не открылся. Выберите другое фото.')}
+if(await act(async()=>{const x=await sb.storage.from('photos').upload(st.uid+'/'+k+'.jpg',b,{contentType:'image/jpeg',upsert:true});return x.error?x:sb.from('profiles').update({[k+'_photo']:Date.now()}).eq('id',st.uid)}))say('Фото добавлено');else drawMine()});
 $('form').addEventListener('input',()=>{st.draft=read();$('prev').innerHTML=face(st.draft);save()});
 $('form').addEventListener('submit',async e=>{e.preventDefault();const o=read(),stop=(i,m)=>{$(i).focus();say(m)};
 for(const[k,m]of[['dog','Напишите кличку собаки'],['owner','Напишите, как вас зовут'],['area','Напишите город и район'],['tg','Напишите имя в Telegram, чтобы вам могли ответить']])if(o[k].trim().length<(k==='area'?2:1))return stop(k,m);
@@ -196,8 +226,8 @@ if(!o.time.length)return stop('time-0','Отметьте, когда гуляе�
 if(!o.adult)return stop('adult','Знакомства только для взрослых, с 18 лет');
 if(!st.ready)return say('Ещё нет связи с базой. Анкета сохранена на телефоне, попробуйте позже.');
 const p=clean({...o,id:st.uid});if(!p.tg)return stop('tg','Проверьте имя в Telegram: латинские буквы и цифры');
-const{tg,...row}=p,b=$('form').querySelector('[type=submit]');b.disabled=true;
-try{ok(await sb.from('profiles').upsert({...row,adult:true}));ok(await sb.from('contacts').upsert({id:st.uid,tg}));st.draft={};save();await load();show('pairs');say('Анкета сохранена, соседи вас видят')}catch(x){problem(x)}
+const first=!st.me,{tg,...row}=p,b=$('form').querySelector('[type=submit]');b.disabled=true;
+try{ok(await sb.from('profiles').upsert({...row,adult:true}));ok(await sb.from('contacts').upsert({id:st.uid,tg}));st.draft={};save();await load();show(first&&st.photosOn?'me':'pairs');say(first&&st.photosOn?'Анкета сохранена. Теперь можно добавить фото':'Анкета сохранена, соседи вас видят')}catch(x){problem(x)}
 b.disabled=false});
 $('mywalk').addEventListener('input',e=>{const t=e.target,w=st.w;if(t.name==='when'){w.when=t.value;$('watbox').hidden=t.value!=='at'}if(t.name==='only')w.only=t.value==='1';if(t.id==='wat')w.at=t.value;if(t.id==='wplace')w.place=t.value});
 $('mywalk').addEventListener('submit',async e=>{e.preventDefault();const w=st.w,d=new Date();
@@ -216,7 +246,7 @@ try{sb??=window.supabase.createClient(c.url,c.key);let{session}=ok(await sb.auth
 st.uid=session.user.id;await load();wait('');if(tab==='me'&&st.me&&!Object.keys(st.draft).length)show('me',false);else paint();if(!st.me&&tab!=='me')show('me')}
 catch(e){console.error(e);wait('Не получилось связаться с базой. Попробуйте ещё раз чуть позже.',true)}};
 $('retry').onclick=()=>window.supabase?start():location.reload();
-setInterval(()=>{const f=document.activeElement;if(st.ready&&!document.hidden&&tab!=='me'&&!f?.matches('input:not([type=radio])')&&!document.querySelector('details[open]'))load().then(paint).catch(()=>{})},60000);
+setInterval(()=>{const f=document.activeElement;if(st.ready&&!document.hidden&&tab!=='me'&&!f?.matches('input:not([type=radio])')&&!document.querySelector('details[open],dialog[open]'))load().then(paint).catch(()=>{})},60000);
 show('walks');start();
 }
 </script>
