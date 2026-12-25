@@ -28,10 +28,11 @@ nav button{background:none;font-size:15px;padding:8px 2px}nav button[aria-curren
 .who{display:flex;gap:14px;align-items:center}.who svg{flex:none;width:88px;height:88px;border-radius:26px}.who>div{flex:1;overflow-wrap:anywhere}
 .av{position:relative;width:88px;height:88px}.who>.av{flex:none;margin-right:6px}.av .ph{width:88px;height:88px;border-radius:26px}.av .ph+.ph{position:absolute;right:-8px;bottom:-8px;width:44px;height:44px;border-radius:50%;border:3px solid var(--card)}
 .ph{display:block;padding:0;min-height:0;border-radius:0;overflow:hidden;background:var(--soft)}.ph img,.ph svg{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}.who .ph svg{width:100%;height:100%;border-radius:0}
-.hero{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:clamp(180px,52vw,300px)}.hero .ph{width:100%;height:100%}.hero svg{object-fit:contain}
+.hero{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}.hero .ph{width:100%;aspect-ratio:1}.hero .ph:only-child{aspect-ratio:auto;height:clamp(220px,80vw,420px)}.hero svg{object-fit:contain}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tiles>div{display:grid;gap:8px;align-content:start}.tiles .ph,.empty{width:100%;aspect-ratio:1;border-radius:20px}.empty{display:grid;place-items:center;background:var(--soft);color:var(--mute);text-align:center;padding:12px}
 .pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid #2F7FC1;outline-offset:2px}
-dialog{border:0;padding:0;background:none;max-width:min(94vw,900px)}dialog::backdrop{background:rgba(10,14,11,.85)}dialog img{display:block;max-width:100%;max-height:76vh;border-radius:20px;margin:0 auto 12px}dialog button{width:100%}
+dialog{border:0;padding:0;background:none;max-width:min(94vw,900px)}dialog::backdrop{background:rgba(10,14,11,.85)}dialog img{display:block;max-width:100%;max-height:76vh;border-radius:20px;margin:0 auto 12px}#big button{width:100%}
+#ed{background:var(--card);color:var(--ink);border-radius:26px;width:min(94vw,440px)}#ed .pad{gap:12px}#edc{display:block;width:min(100%,58vh);margin:0 auto;aspect-ratio:1;border-radius:20px;touch-action:none;cursor:grab;background:var(--soft)}#edz{padding:0!important;min-height:44px!important;border:0!important;background:none!important;accent-color:var(--go)}#ed .row button{flex:1}
 .tag{display:inline-block;border-radius:12px;padding:4px 11px;font-size:14px;font-weight:600;background:var(--mint)}
 .why{border-radius:16px;padding:11px 14px;font-size:15px}.why b{display:block}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}legend{font-weight:600;padding:0 0 8px}
@@ -56,6 +57,7 @@ label.f{display:grid;gap:6px;font-weight:600}.two{display:grid;grid-template-col
 </main>
 <nav aria-label="Разделы"><button data-go="walks">Гулять</button><button data-go="pairs">Пары</button><button data-go="friends">Друзья</button><button data-go="me">Мы</button></nav>
 <dialog id="big" aria-label="Фото"><img id="bigimg" alt=""><button id="bigx">Закрыть</button></dialog>
+<dialog id="ed" aria-labelledby="edt"><div class="pad"><h2 id="edt">Настройте фото</h2><canvas id="edc" width="1000" height="1000" tabindex="0" role="img" aria-label="Кадр. Двигайте пальцем или стрелками"></canvas><label class="f" for="edz">Масштаб<input type="range" id="edz" min="0" max="100" value="0"></label><p class="mute">Двигайте фото пальцем, двумя пальцами меняйте масштаб.</p><div class="row"><button id="edr">Повернуть</button><button id="edf">Целиком</button></div><div class="row"><button id="edx">Отмена</button><button class="go" id="edo">Готово</button></div></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 // Адрес базы и открытый ключ (publishable). Секретный ключ сюда вписывать нельзя.
@@ -81,7 +83,7 @@ goal:['Кого ищете',['Друга собаке','Компанию себ�
 time:['Когда гуляете',['Утром','Днём','Вечером','Поздно'],1],
 mood:['Настрой на прогулке',['Поболтать','Можно молча','Как пойдёт']]};
 const TXT={dog:['Кличка',30],breed:['Порода',40],owner:['Как вас зовут',30],area:['Город и район, без адреса',60],tg:['Имя в Telegram',33]};
-const KEY='ryadom.draft',st={me:null,draft:{},people:[],reqs:[],tg:{},uid:'',ready:false,walks:[],places:{},joins:[],walksOff:false,ph:{},url:{},photosOn:false,w:{when:'now',at:'',place:'',only:false}};let tab='',sb=null;
+const KEY='ryadom.draft',st={me:null,draft:{},people:[],reqs:[],tg:{},uid:'',ready:false,walks:[],places:{},joins:[],walksOff:false,ph:{},url:{},photosOn:false,login:'',perm:false,w:{when:'now',at:'',place:'',only:false}};let tab='',sb=null;
 try{st.draft=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st.draft))}catch{}};
 // Only known fields with known shapes get in: profiles come from other people.
@@ -161,16 +163,53 @@ const text=(k,v)=>`<label class="f" for="${k}">${TXT[k][0]}<input id="${k}" name
 const base={ears:0,fur:0,size:1,energy:1,mood:2,sex:0,goal:[0,1],likes:[],time:[]};
 const read=()=>{const d=new FormData($('form')),o={};for(const k in TXT)o[k]=d.get(k)||'';o.age=d.get('age')||'';o.adult=d.has('adult');for(const k in Q)o[k]=Q[k][2]?d.getAll(k).map(Number):d.has(k)?Number(d.get(k)):undefined;return o};
 const drawForm=()=>{const v={...base,...st.me,...st.draft};
-$('form').innerHTML=`<div class="card"><div class="pad"><div class="who"><div id="prev" style="flex:none">${face(v)}</div><h2>Собака</h2></div>${ask('ears',v)}${ask('fur',v)}<div class="two">${text('dog',v)}${text('breed',v)}<label class="f" for="age">Возраст, лет<input id="age" name="age" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(v.age??'')}"></label></div>${['sex','size','energy','dogs','likes','vac'].map(k=>ask(k,v)).join('')}</div></div><div class="card"><div class="pad"><h2>Вы</h2><div class="two">${text('owner',v)}${text('area',v)}</div>${['goal','time','mood'].map(k=>ask(k,v)).join('')}${text('tg',v)}<p class="mute">Анкету видят участники «Рядом». Telegram увидят только те, с кем вы оба согласились познакомиться. Не пишите адрес и телефон.</p><label class="row" for="adult" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" id="adult" name="adult" style="width:24px;height:24px;flex:none;accent-color:var(--go)" ${v.adult||st.me?'checked':''}><span>Мне есть 18 лет</span></label></div></div><button class="go" type="submit" style="min-height:58px">Сохранить анкету</button>`};
+$('form').innerHTML=`<div class="card"><div class="pad"><div class="who"><div id="prev" style="flex:none">${face(v)}</div><h2>Собака</h2></div>${ask('ears',v)}${ask('fur',v)}<div class="two">${text('dog',v)}${text('breed',v)}<label class="f" for="age">Возраст, лет<input id="age" name="age" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(v.age??'')}"></label></div>${['sex','size','energy','dogs','likes','vac'].map(k=>ask(k,v)).join('')}</div></div><div class="card"><div class="pad"><h2>Вы</h2><div class="two">${text('owner',v)}${text('area',v)}</div>${['goal','time','mood'].map(k=>ask(k,v)).join('')}${text('tg',v)}<p class="mute">Анкету видят участники «Рядом». Telegram увидят только те, с кем вы оба согласились познакомиться. Не пишите адрес и телефон.</p><label class="row" for="adult" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" id="adult" name="adult" style="width:24px;height:24px;flex:none;accent-color:var(--go)" ${v.adult||st.me?'checked':''}><span>Мне есть 18 лет</span></label></div></div>${st.me||st.uid?'':`<div class="card"><div class="pad"><h2>Логин и пароль</h2>${creds('n',true)}${keep}</div></div>`}<button class="go" type="submit" style="min-height:58px">Сохранить анкету</button>`};
 const tile=(k,t)=>{const has=st.ph[st.uid]?.[k];return`<div>${photo(st.me,k)||`<div class="empty">${t}</div>`}<label class="btn pick ${has?'':'go'}">${has?'Заменить':'Добавить'}<input type="file" id="file-${k}" data-photo="${k}" accept="image/*" aria-label="${t}: выбрать"></label>${has?`<button data-act="unphoto" data-id="${k}">Удалить</button>`:''}</div>`};
 const tiles=()=>`<div class="tiles">${tile('dog','Фото собаки')}${tile('owner','Ваше фото')}</div><p class="mute">Фото видят все участники «Рядом», добавлять их необязательно. Выбирайте снимки, где не видно дома и номера телефона, и только свои.</p>`;
 // Redrawing on a canvas shrinks the picture and drops its metadata, location included.
-const shrink=async f=>{const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();
-let side=1000;for(let n=0;n<6;n++){const z=Math.min(1,side/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*z));c.height=Math.max(1,Math.round(i.naturalHeight*z));
-const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
-const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(b&&b.size<480000)return b;side*=.8}
-throw new Error('too big')}finally{URL.revokeObjectURL(u)}};
-const drawMine=()=>{$('metitle').textContent=st.me?'Ваша анкета':'Расскажите о вас двоих';$('mine').innerHTML=st.me?`<div class="card"><div class="pad">${head(st.me)}<p>Вас уже видят соседи.</p>${st.photosOn?tiles():''}<button class="go" data-act="invite">Скопировать приглашение</button><details><summary class="mute" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Удалить анкету</summary><p>Анкета, Telegram и все знакомства удалятся навсегда.</p><button data-act="wipe" style="margin-top:10px">Да, удалить</button></details></div></div>`:''};
+const N=1000,E={src:null,x:0,y:0,z:1,rot:0,pts:new Map(),done:null};
+const openPic=f=>new Promise((yes,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('not an image'))};
+i.onload=()=>{const z=Math.min(1,2000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*z));c.height=Math.max(1,Math.round(i.naturalHeight*z));c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);yes(c)};i.src=u});
+const dims=()=>E.rot%2?[E.src.height,E.src.width]:[E.src.width,E.src.height];
+const lim=()=>{const[w,h]=dims(),fit=N/Math.max(w,h),fill=N/Math.min(w,h);return{fit,fill,max:fill*4}};
+const drawEd=()=>{const[w,h]=dims(),l=lim();E.z=Math.min(l.max,Math.max(l.fit,E.z));
+const mx=Math.max(0,(w*E.z-N)/2),my=Math.max(0,(h*E.z-N)/2);E.x=Math.min(mx,Math.max(-mx,E.x));E.y=Math.min(my,Math.max(-my,E.y));
+const x=$('edc').getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#E3E9E0';x.fillRect(0,0,N,N);x.translate(N/2+E.x,N/2+E.y);x.rotate(E.rot*Math.PI/2);x.scale(E.z,E.z);x.drawImage(E.src,-E.src.width/2,-E.src.height/2);
+$('edz').value=l.max>l.fit?Math.log(E.z/l.fit)/Math.log(l.max/l.fit)*100:0};
+// Zoom keeps the point under the fingers in place.
+const zoomTo=(z,px=0,py=0)=>{const l=lim(),n=Math.min(l.max,Math.max(l.fit,z)),k=n/E.z;E.x=px-(px-E.x)*k;E.y=py-(py-E.y)*k;E.z=n;drawEd()};
+const edit=async f=>{E.src=await openPic(f);E.x=E.y=E.rot=0;E.z=lim().fill;E.pts.clear();drawEd();$('ed').showModal();
+return new Promise(res=>{E.done=res})};
+const closeEd=async good=>{const res=E.done;if(!res)return;E.done=null;let b=null;
+if(good)for(const q of[.86,.75,.6,.45]){b=await new Promise(y=>$('edc').toBlob(y,'image/jpeg',q));if(b&&b.size<480000)break}
+$('ed').close();E.src=null;res(b)};
+{const c=$('edc'),at=e=>{const b=c.getBoundingClientRect(),k=N/b.width;return[(e.clientX-b.left)*k-N/2,(e.clientY-b.top)*k-N/2]};
+const pair=()=>{const[a,b]=[...E.pts.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch{}E.pts.set(e.pointerId,at(e))};
+c.onpointermove=e=>{const o=E.pts.get(e.pointerId);if(!o||!E.src)return;const n=at(e);
+if(E.pts.size===2){const p=pair();E.pts.set(e.pointerId,n);const q=pair();E.x+=q.x-p.x;E.y+=q.y-p.y;zoomTo(E.z*(p.d>5?q.d/p.d:1),q.x,q.y)}
+else{E.pts.set(e.pointerId,n);if(E.pts.size===1){E.x+=n[0]-o[0];E.y+=n[1]-o[1];drawEd()}}};
+c.onpointerup=c.onpointercancel=e=>E.pts.delete(e.pointerId);
+c.addEventListener('wheel',e=>{e.preventDefault();const p=at(e);zoomTo(E.z*Math.exp(-e.deltaY/400),p[0],p[1])},{passive:false});
+c.onkeydown=e=>{const d={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[0,-40],ArrowDown:[0,40]}[e.key];if(d){e.preventDefault();E.x+=d[0];E.y+=d[1];drawEd()}};
+$('edz').oninput=e=>{const l=lim();zoomTo(l.fit*Math.pow(l.max/l.fit,e.target.value/100))};
+$('edr').onclick=()=>{E.rot=(E.rot+1)%4;[E.x,E.y]=[-E.y,E.x];drawEd()};$('edf').onclick=()=>{E.x=E.y=0;E.z=lim().fit;drawEd()};
+$('edx').onclick=()=>closeEd(false);$('edo').onclick=()=>closeEd(true);$('ed').addEventListener('cancel',e=>{e.preventDefault();closeEd(false)})}
+// Supabase signs people in by email, so a login becomes an address inside the project's own domain. No mail is ever sent.
+const MAIL='@'+(()=>{try{return new URL(window.RYADOM.url).hostname}catch{return'x.invalid'}})();
+const logOk=v=>/^[a-z0-9_]{3,30}$/.test(v),norm=v=>v.trim().toLowerCase();
+const creds=(id,isNew)=>`<label class="f" for="${id}-login">Логин<input id="${id}-login" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Например, grey_2022"></label><label class="f" for="${id}-pass">Пароль<input id="${id}-pass" name="password" type="password" autocomplete="${isNew?'new':'current'}-password" maxlength="72"></label><label class="row" style="min-height:44px"><input type="checkbox" data-eye="${id}-pass" style="width:24px;height:24px;accent-color:var(--go)">Показать пароль</label>`;
+const getCreds=id=>{const l=norm($(id+'-login').value),p=$(id+'-pass').value;
+if(!logOk(l)){$(id+'-login').focus();say('Логин: от 3 латинских букв, цифр или _');return}
+if(p.length<8){$(id+'-pass').focus();say('Пароль: не меньше 8 символов');return}
+if(p.toLowerCase()===l){$(id+'-pass').focus();say('Пароль не должен совпадать с логином');return}
+return{email:l+MAIL,password:p}};
+const keep='<p class="mute">Логин и пароль нужны, чтобы войти с другого телефона. Другие их не видят. Восстановить пароль пока нельзя, поэтому сохраните его в телефоне. Не берите пароль от других сайтов.</p>';
+const authErr=e=>{console.error(e);const c=e?.code||'';say(c==='invalid_credentials'?'Неверный логин или пароль':/already_exists|email_exists/.test(c)?'Этот логин занят, придумайте другой':c==='weak_password'?'Пароль слишком простой, придумайте другой':c==='same_password'?'Это тот же самый пароль':/rate_limit/.test(c)||e?.status===429?'Слишком много попыток. Подождите немного.':c==='setup'||/email|signup/.test(c)?'Вход по паролю ещё настраивается. Попробуйте позже.':'Нет связи. Попробуйте ещё раз.')};
+const setUser=u=>{st.uid=u?.id||'';st.perm=!!u&&!u.is_anonymous&&!!u.email;st.login=st.perm?u.email.split('@')[0]:''};
+const access=()=>st.perm?`<div class="card"><div class="pad"><h2>Вход</h2><p>Ваш логин: <b>${esc(st.login)}</b></p><details><summary class="mute" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Сменить пароль</summary><form id="pform" class="stack" novalidate><input type="text" name="username" value="${esc(st.login)}" autocomplete="username" hidden><label class="f" for="np">Новый пароль<input id="np" type="password" autocomplete="new-password" maxlength="72"></label><button type="submit">Сохранить пароль</button></form></details><button data-act="logout">Выйти на этом устройстве</button></div></div>`:!st.me?'':`<form id="sform" class="card" novalidate><div class="pad"><h2>Сохраните вход</h2><p>Сейчас анкета открывается только в этом браузере. Придумайте логин и пароль, чтобы её не потерять.</p>${creds('s',true)}<button class="go" type="submit">Сохранить</button>${keep}</div></form>`;
+const signin=()=>st.me||st.perm?'':`<form id="lform" class="card" novalidate><div class="pad"><h2>Уже есть анкета?</h2>${creds('l',false)}<button type="submit">Войти</button></div></form>`;
+const drawMine=()=>{$('metitle').textContent=st.me?'Ваша анкета':'Расскажите о вас двоих';$('mine').innerHTML=st.me?`<div class="card"><div class="pad">${head(st.me)}<p>Вас уже видят соседи.</p>${st.photosOn?tiles():''}<button class="go" data-act="invite">Скопировать приглашение</button><details><summary class="mute" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Удалить анкету</summary><p>Анкета, фото, Telegram и все знакомства удалятся навсегда. Логин останется, с ним можно завести новую анкету.</p><button data-act="wipe" style="margin-top:10px">Да, удалить</button></details></div></div>`+access():access()+signin()};
 let tt;const say=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
 const show=(t,top=true)=>{tab=t;for(const x of['walks','pairs','friends','me'])$('v-'+x).hidden=x!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({walks:drawWalks,pairs:drawPairs,friends:drawFriends,me:()=>{drawMine();drawForm()}})[t]();if(top)scrollTo(0,0)};
 const invitation=()=>'Я ищу компанию для прогулок с собакой. Заполни анкету, и увидишь, кто из соседей вам подходит:\n'+location.href.split('#')[0];
@@ -183,7 +222,8 @@ const sign=async()=>{const need=[];for(const id in st.ph)for(const k of['dog','o
 for(let i=0;i<need.length;i+=100){const part=need.slice(i,i+100),r=await sb.storage.from('photos').createSignedUrls(part.map(x=>x[0]),3600);if(r.error){console.error(r.error);continue}
 r.data.forEach((x,n)=>{st.url[part[n][0]]={u:/^https?:\/\//.test(x.signedUrl||'')?x.signedUrl:'',v:part[n][1],t:Date.now()+(x.signedUrl?3e6:6e4)}})}};
 let loading=null;
-const load=()=>loading??=(async()=>{try{
+const load=()=>loading??=(async()=>{
+if(!st.uid){Object.assign(st,{me:null,people:[],reqs:[],tg:{},walks:[],places:{},joins:[],ph:{},url:{},ready:true});document.querySelector('nav [data-go=friends]').textContent='Друзья';return}
 const[p,q,c]=(await Promise.all([sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(500),sb.from('requests').select('*'),sb.from('contacts').select('*')])).map(ok);
 st.tg={};for(const x of c)if(/^[A-Za-z]\w{3,31}$/.test(x.tg))st.tg[x.id]=x.tg;
 const all=p.map(clean).filter(Boolean);st.me=all.find(x=>x.id===st.uid)||null;if(st.me)st.me.tg=st.tg[st.uid]||'';
@@ -191,9 +231,11 @@ st.people=all.filter(x=>x.id!==st.uid);st.reqs=q;st.photosOn=p.some(x=>'dog_phot
 const ws=await Promise.all(['walks','walk_places','walk_joins'].map(t=>sb.from(t).select('*')));st.walksOff=ws.some(x=>x.error);
 if(!st.walksOff){st.walks=ws[0].data;st.places={};for(const x of ws[1].data)st.places[x.id]=String(x.place);st.joins=ws[2].data}
 const n=q.filter(x=>x.status==='new'&&x.to_id===st.uid&&byId(x.from_id)).length;document.querySelector('nav [data-go=friends]').textContent='Друзья'+(n?' ('+n+')':'');
-}finally{loading=null}})();
+})().finally(()=>{loading=null});
+// After a change, wait out any load that began before it.
+const reload=async()=>{if(loading)await loading.catch(()=>{});await load()};
 const paint=()=>({walks:drawWalks,pairs:drawPairs,friends:drawFriends,me:drawMine})[tab]?.();
-const act=async f=>{try{ok(await f());await load();paint();return true}catch(e){problem(e);return false}};
+const act=async f=>{try{ok(await f());await reload();paint();return true}catch(e){problem(e);return false}};
 document.addEventListener('click',async e=>{
 const g=e.target.closest('[data-go]');if(g)return show(g.dataset.go);
 const z=e.target.closest('[data-big]');if(z){$('bigimg').src=z.dataset.big;$('bigimg').alt=z.querySelector('img').alt;$('big').showModal();return}
@@ -210,13 +252,22 @@ if(a==='leave')await act(()=>sb.from('walk_joins').delete().eq('walker_id',id).e
 if(a==='block'||a==='report'){const why=$('why-'+id).value.trim();
 if(a==='report'&&!why){say('Напишите, что случилось');$('why-'+id).focus()}
 else if(a==='block'||await act(()=>sb.from('reports').insert({who_id:id,reason:why})))if(await act(()=>sb.from('blocks').insert({who_id:id})))say('Готово. Вы больше не видите друг друга.')}
+if(a==='logout'){await sb.auth.signOut({scope:'local'});setUser(null);await reload();st.draft={};save();show('me');say('Вы вышли')}
 if(a==='unphoto'&&await act(async()=>{const x=await sb.storage.from('photos').remove([st.uid+'/'+id+'.jpg']);return x.error?x:sb.from('profiles').update({[id+'_photo']:0}).eq('id',st.uid)}))say('Фото удалено');
 if(a==='wipe'&&(!st.photosOn||await act(()=>sb.storage.from('photos').remove([st.uid+'/dog.jpg',st.uid+'/owner.jpg'])))&&await act(()=>sb.from('profiles').delete().eq('id',st.uid))){st.draft={};save();show('me');say('Анкета удалена')}
 b.disabled=false});
+document.addEventListener('change',e=>{const i=e.target.dataset?.eye;if(i)$(i).type=e.target.checked?'text':'password'});
+$('mine').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');if(b.disabled||!sb)return;
+if(f.id==='lform'){const c=getCreds('l');if(!c)return;b.disabled=true;try{setUser(ok(await sb.auth.signInWithPassword(c)).user);await reload();st.draft={};save();show(st.me?'walks':'me');say(st.me?'С возвращением, '+st.me.owner:'Вы вошли. Заполните анкету.')}catch(x){authErr(x)}}
+if(f.id==='sform'){const c=getCreds('s');if(!c)return;b.disabled=true;try{const was=st.uid,d=ok(await sb.auth.updateUser(c));if(d.user.email!==c.email)throw{code:'setup'};
+const u=ok(await sb.auth.signInWithPassword(c)).user;if(u.id!==was)throw{code:'setup'};setUser(u);drawMine();say('Готово. Теперь можно войти с любого телефона')}catch(x){authErr(x)}}
+if(f.id==='pform'){const p=$('np').value;if(p.length<8){$('np').focus();return say('Пароль: не меньше 8 символов')}b.disabled=true;try{ok(await sb.auth.updateUser({password:p}));drawMine();say('Пароль изменён')}catch(x){authErr(x)}}
+b.disabled=false});
 $('big').onclick=()=>$('big').close();
 $('mine').addEventListener('change',async e=>{const k=e.target.dataset.photo,f=e.target.files?.[0];if(!k||!f)return;
-document.querySelectorAll('[data-photo]').forEach(x=>x.disabled=true);say('Загружаем фото…');let b;
-try{b=await shrink(f)}catch(x){console.error(x);drawMine();return say('Этот файл не открылся. Выберите другое фото.')}
+e.target.value='';let b;
+try{b=await edit(f)}catch(x){console.error(x);return say('Этот файл не открылся. Выберите другое фото.')}
+if(!b)return;document.querySelectorAll('[data-photo]').forEach(x=>x.disabled=true);say('Загружаем фото…');
 if(await act(async()=>{const x=await sb.storage.from('photos').upload(st.uid+'/'+k+'.jpg',b,{contentType:'image/jpeg',upsert:true});return x.error?x:sb.from('profiles').update({[k+'_photo']:Date.now()}).eq('id',st.uid)}))say('Фото добавлено');else drawMine()});
 $('form').addEventListener('input',()=>{st.draft=read();$('prev').innerHTML=face(st.draft);save()});
 $('form').addEventListener('submit',async e=>{e.preventDefault();const o=read(),stop=(i,m)=>{$(i).focus();say(m)};
@@ -225,9 +276,12 @@ for(const[k,m]of[['dogs','Отметьте, как собака ладит с д
 if(!o.time.length)return stop('time-0','Отметьте, когда гуляете');
 if(!o.adult)return stop('adult','Знакомства только для взрослых, с 18 лет');
 if(!st.ready)return say('Ещё нет связи с базой. Анкета сохранена на телефоне, попробуйте позже.');
-const p=clean({...o,id:st.uid});if(!p.tg)return stop('tg','Проверьте имя в Telegram: латинские буквы и цифры');
-const first=!st.me,{tg,...row}=p,b=$('form').querySelector('[type=submit]');b.disabled=true;
-try{ok(await sb.from('profiles').upsert({...row,adult:true}));ok(await sb.from('contacts').upsert({id:st.uid,tg}));st.draft={};save();await load();show(first&&st.photosOn?'me':'pairs');say(first&&st.photosOn?'Анкета сохранена. Теперь можно добавить фото':'Анкета сохранена, соседи вас видят')}catch(x){problem(x)}
+const p=clean({...o,id:st.uid||'x'});if(!p.tg)return stop('tg','Проверьте имя в Telegram: латинские буквы и цифры');
+const first=!st.me,{tg,...row}=p,b=$('form').querySelector('[type=submit]');
+let acc=null;if(!st.uid&&!(acc=getCreds('n')))return;b.disabled=true;
+if(acc)try{const d=ok(await sb.auth.signUp(acc));if(!d.session)throw{code:'setup'};setUser(d.user)}catch(x){authErr(x);b.disabled=false;return}
+row.id=st.uid;
+try{ok(await sb.from('profiles').upsert({...row,adult:true}));ok(await sb.from('contacts').upsert({id:st.uid,tg}));st.draft={};save();await reload();show(first&&st.photosOn?'me':'pairs');say(first&&st.photosOn?'Анкета сохранена. Теперь можно добавить фото':'Анкета сохранена, соседи вас видят')}catch(x){problem(x)}
 b.disabled=false});
 $('mywalk').addEventListener('input',e=>{const t=e.target,w=st.w;if(t.name==='when'){w.when=t.value;$('watbox').hidden=t.value!=='at'}if(t.name==='only')w.only=t.value==='1';if(t.id==='wat')w.at=t.value;if(t.id==='wplace')w.place=t.value});
 $('mywalk').addEventListener('submit',async e=>{e.preventDefault();const w=st.w,d=new Date();
@@ -235,15 +289,14 @@ if(w.when==='hour')d.setHours(d.getHours()+1);
 if(w.when==='at'){if(!/^\d\d:\d\d$/.test(w.at)){$('wat').focus();return say('Укажите время')}const[h,m]=w.at.split(':').map(Number);d.setHours(h,m,0,0);if(d<new Date(Date.now()-6e4))d.setDate(d.getDate()+1)}
 const b=$('wform').querySelector('[type=submit]');b.disabled=true;
 try{ok(await sb.from('walks').delete().eq('id',st.uid));ok(await sb.from('walks').insert({id:st.uid,starts_at:d.toISOString(),until_at:new Date(+d+36e5).toISOString(),friends_only:w.only}));
-const place=w.place.replace(/\s+/g,' ').trim();if(place)ok(await sb.from('walk_places').insert({id:st.uid,place}));w.when='now';w.at='';await load();drawWalks();scrollTo(0,0);say('Готово, вас видно. Отметка исчезнет через час прогулки.')}
+const place=w.place.replace(/\s+/g,' ').trim();if(place)ok(await sb.from('walk_places').insert({id:st.uid,place}));w.when='now';w.at='';await reload();drawWalks();scrollTo(0,0);say('Готово, вас видно. Отметка исчезнет через час прогулки.')}
 catch(x){console.error(x);say(x?.code==='42501'?'Проверьте время на телефоне и попробуйте ещё раз':'Нет связи. Попробуйте ещё раз.');b.disabled=false}});
 const start=async()=>{const c=window.RYADOM||{};
 if(!/^https:\/\//.test(c.url||'')||!c.key||/ВСТАВЬТЕ/.test(c.url+c.key))return wait('Страничка ещё не подключена к базе. Впишите адрес и ключ в файл config.js.');
 if(/^sb_secret_/.test(c.key))return wait('В config.js вписан секретный ключ. Уберите его, создайте новый в Supabase и впишите ключ Publishable.');
 if(!window.supabase)return wait('Не удалось загрузиться. Проверьте интернет.',true);
 wait('Загружаем соседей…');
-try{sb??=window.supabase.createClient(c.url,c.key);let{session}=ok(await sb.auth.getSession());if(!session)session=ok(await sb.auth.signInAnonymously()).session;
-st.uid=session.user.id;await load();wait('');if(tab==='me'&&st.me&&!Object.keys(st.draft).length)show('me',false);else paint();if(!st.me&&tab!=='me')show('me')}
+try{sb??=window.supabase.createClient(c.url,c.key);const g=await sb.auth.getSession();if(g.error&&!(g.error.status>=400&&g.error.status<500))throw g.error;setUser(g.data?.session?.user);await load();wait('');if(tab==='me'&&st.me&&!Object.keys(st.draft).length)show('me',false);else paint();if(!st.me)show('me')}
 catch(e){console.error(e);wait('Не получилось связаться с базой. Попробуйте ещё раз чуть позже.',true)}};
 $('retry').onclick=()=>window.supabase?start():location.reload();
 setInterval(()=>{const f=document.activeElement;if(st.ready&&!document.hidden&&tab!=='me'&&!f?.matches('input:not([type=radio])')&&!document.querySelector('details[open],dialog[open]'))load().then(paint).catch(()=>{})},60000);
