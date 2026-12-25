@@ -22,8 +22,8 @@ input:not([type=radio],[type=checkbox]),textarea{width:100%;min-height:50px;bord
 </head>
 <body>
 <style>
-nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:1px solid var(--soft);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px max(12px,calc(50vw - 348px)) 12px}
-nav button{background:none;font-size:15px;padding:8px}nav button[aria-current=page]{background:var(--go);color:var(--on)}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:1px solid var(--soft);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px max(12px,calc(50vw - 348px)) 12px}
+nav button{background:none;font-size:15px;padding:8px 2px}nav button[aria-current=page]{background:var(--go);color:var(--on)}
 .card{background:var(--card);border-radius:26px;overflow:hidden}.pad{padding:18px;display:grid;gap:14px}
 .who{display:flex;gap:14px;align-items:center}.who svg{flex:none;width:88px;height:88px;border-radius:26px}.who>div{flex:1;overflow-wrap:anywhere}
 .tag{display:inline-block;border-radius:12px;padding:4px 11px;font-size:14px;font-weight:600;background:var(--mint)}
@@ -35,9 +35,10 @@ label.f{display:grid;gap:6px;font-weight:600}.two{display:grid;grid-template-col
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 36px);background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-weight:600;z-index:6}
 </style>
 <main class="wrap">
+<div id="wait" class="card" style="margin-bottom:16px" hidden><div class="pad"><p id="waittext"></p><button id="retry" hidden>Попробовать снова</button></div></div>
+<section id="v-walks" class="stack" hidden><h1>Идём гулять</h1><div id="mywalk" class="stack"></div><div id="walks" class="stack"></div></section>
 <section id="v-pairs" class="stack" hidden>
 <h1>Кто вам подойдёт</h1>
-<div id="wait" class="card" hidden><div class="pad"><p id="waittext"></p><button id="retry" hidden>Попробовать снова</button></div></div>
 <div id="pairs" class="stack"></div>
 </section>
 <section id="v-friends" class="stack" hidden><h1>Друзья</h1><div id="friends" class="stack"></div></section>
@@ -47,7 +48,7 @@ label.f{display:grid;gap:6px;font-weight:600}.two{display:grid;grid-template-col
 <form id="form" class="stack" novalidate></form>
 </section>
 </main>
-<nav aria-label="Разделы"><button data-go="pairs">Пары</button><button data-go="friends">Друзья</button><button data-go="me">Мы</button></nav>
+<nav aria-label="Разделы"><button data-go="walks">Гулять</button><button data-go="pairs">Пары</button><button data-go="friends">Друзья</button><button data-go="me">Мы</button></nav>
 <div id="toast" role="status" hidden></div>
 <script>
 // Адрес базы и открытый ключ (publishable). Секретный ключ сюда вписывать нельзя.
@@ -73,7 +74,7 @@ goal:['Кого ищете',['Друга собаке','Компанию себ�
 time:['Когда гуляете',['Утром','Днём','Вечером','Поздно'],1],
 mood:['Настрой на прогулке',['Поболтать','Можно молча','Как пойдёт']]};
 const TXT={dog:['Кличка',30],breed:['Порода',40],owner:['Как вас зовут',30],area:['Город и район, без адреса',60],tg:['Имя в Telegram',33]};
-const KEY='ryadom.draft',st={me:null,draft:{},people:[],reqs:[],tg:{},uid:'',ready:false};let tab='',sb=null;
+const KEY='ryadom.draft',st={me:null,draft:{},people:[],reqs:[],tg:{},uid:'',ready:false,walks:[],places:{},joins:[],walksOff:false,w:{when:'now',at:'',place:'',only:false}};let tab='',sb=null;
 try{st.draft=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st.draft))}catch{}};
 // Only known fields with known shapes get in: profiles come from other people.
@@ -125,6 +126,25 @@ const group=(t,l,html)=>{const h=l.map(q=>box(q,html)).join('');return h?`<h2>${
 $('friends').innerHTML=group('Хотят познакомиться',st.reqs.filter(q=>q.status==='new'&&q.to_id===st.uid),p=>`<div class="row"><button class="go" style="flex:2" data-act="yes" data-id="${p.id}">Принять</button><button style="flex:1" data-act="drop" data-id="${p.id}">Отказать</button></div><p class="mute">Если принять, вы увидите Telegram друг друга.</p>`)+
 group('Друзья',st.reqs.filter(q=>q.status==='yes'),p=>`<p class="why" style="background:var(--soft)">${esc(hello(p))}</p><div class="row"><button data-act="hello" data-id="${p.id}">Скопировать сообщение</button>${st.tg[p.id]?`<a class="btn go" href="https://t.me/${st.tg[p.id]}" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>`:'<span class="mute">Telegram пока не указан</span>'}<button data-act="drop" data-id="${p.id}">Убрать</button></div>`)+
 group('Ждём ответа',st.reqs.filter(q=>q.status==='new'&&q.from_id===st.uid),p=>`<button data-act="drop" data-id="${p.id}">Отменить заявку</button>`)||'<div class="card"><div class="pad"><h2>Здесь будут ваши друзья</h2><p>Нажмите «Познакомиться» у пары, которая понравилась.</p><button class="go" data-go="pairs">Смотреть пары</button></div></div>'};
+const two=n=>String(n).padStart(2,'0');
+const clock=t=>{const d=new Date(t),n=new Date(),h=two(d.getHours())+':'+two(d.getMinutes());return d.toDateString()===n.toDateString()?'в '+h:'завтра в '+h};
+const when=w=>new Date(w.starts_at)<=new Date()?'Гуляют сейчас, до '+clock(w.until_at).slice(-5):cap(['Выходят '+clock(w.starts_at)]).slice(0,-1);
+const live=w=>new Date(w.until_at)>new Date();
+const isFriend=i=>st.reqs.some(q=>q.status==='yes'&&other(q)===i),tgLink=p=>st.tg[p.id]?`<a class="btn" href="https://t.me/${st.tg[p.id]}" target="_blank" rel="noopener noreferrer">Telegram</a>`:'';
+const chip=(type,name,id,on,label,extra='')=>`<label class="chip"><input type="${type}" name="${name}" id="${id}" ${on?'checked':''} ${extra}><span>${label}</span></label>`;
+const drawWalks=()=>{
+$('mywalk').innerHTML=$('walks').innerHTML='';
+if(!st.ready)return;
+if(!st.me)return $('mywalk').innerHTML=needMe;
+if(st.walksOff)return $('mywalk').innerHTML='<div class="card"><div class="pad"><h2>Прогулки скоро появятся</h2><p>Раздел ещё настраивается. Пока можно смотреть пары.</p><button class="go" data-go="pairs">Смотреть пары</button></div></div>';
+const w=st.walks.find(x=>x.id===st.uid&&live(x)),f=st.w;
+if(w){const j=st.joins.filter(x=>x.walker_id===st.uid).map(x=>byId(x.who_id)).filter(Boolean),now=new Date(w.starts_at)<=new Date();
+$('mywalk').innerHTML=`<div class="card" style="background:var(--green);color:#fff"><div class="pad"><h2>${now?'Вы гуляете':'Вы выходите '+clock(w.starts_at)}</h2><p>${st.places[st.uid]?esc(st.places[st.uid])+'. ':''}${w.friends_only?'Видят только друзья.':'Соседи видят время и район, место видят только друзья.'}</p><p>${j.length?'<b>С вами идут:</b> '+j.map(p=>esc(p.dog+' и '+p.owner)).join(', '):'Пока никто не присоединился.'}</p><button data-act="endwalk">${now?'Закончить прогулку':'Отменить'}</button></div></div>`}
+else $('mywalk').innerHTML=`<form id="wform" class="card" novalidate><div class="pad"><fieldset><legend>Когда выходите</legend><div class="row">${chip('radio','when','when-now',f.when==='now','Сейчас','value="now"')}${chip('radio','when','when-hour',f.when==='hour','Через час','value="hour"')}${chip('radio','when','when-at',f.when==='at','В другое время','value="at"')}</div></fieldset><label class="f" for="wat" id="watbox" ${f.when==='at'?'':'hidden'}>Время<input type="time" id="wat" value="${esc(f.at)}"></label><label class="f" for="wplace">Где, по желанию<input id="wplace" maxlength="80" placeholder="Например, парк у озера" autocomplete="off" value="${esc(f.place)}"></label><p class="mute">Место увидят только друзья. Не пишите домашний адрес.</p><fieldset><legend>Кто увидит прогулку</legend><div class="row">${chip('radio','only','only-0',!f.only,'Все участники','value="0"')}${chip('radio','only','only-1',f.only,'Только друзья','value="1"')}</div></fieldset><button class="go" type="submit" style="min-height:58px">Идём гулять</button></div></form>`;
+const list=st.walks.filter(x=>x.id!==st.uid&&live(x)).map(x=>[x,byId(x.id)]).filter(x=>x[1]).sort((a,b)=>isFriend(b[0].id)-isFriend(a[0].id)||near(b[1])-near(a[1])||new Date(a[0].starts_at)-new Date(b[0].starts_at));
+const asked=i=>st.reqs.find(q=>other(q)===i);
+$('walks').innerHTML='<h2>Кто гуляет</h2>'+(list.map(([x,p])=>{const fr=isFriend(p.id),q=asked(p.id),on=st.joins.some(j=>j.walker_id===p.id&&j.who_id===st.uid);
+return`<article class="card"><div class="pad">${head(p,`<div style="margin-top:7px"><span class="tag">${when(x)}</span></div>`)}${fr?`${st.places[p.id]?`<p class="why" style="background:var(--sand)"><b>Место</b>${esc(st.places[p.id])}</p>`:''}<div class="row"><button class="${on?'':'go'}" aria-pressed="${on}" data-act="${on?'leave':'join'}" data-id="${p.id}">${on?'Вы идёте. Передумать':'Мы с вами'}</button>${tgLink(p)}</div>`:`<p class="mute">Место видно друзьям.</p>${!q?`<button class="go" data-act="ask" data-id="${p.id}">Познакомиться</button>`:q.to_id===st.uid?'<button class="go" data-go="friends">Ответить на заявку</button>':'<p class="mute">Заявка отправлена, ждём ответа.</p>'}`}</div></article>`}).join('')||'<div class="card"><div class="pad"><p>Сейчас никто не отметился. Начните первыми, и соседи увидят.</p></div></div>')};
 const ask=(k,v)=>{const[t,o,many]=Q[k];return`<fieldset><legend>${t}</legend><div class="row">${o.map((x,i)=>`<label class="chip"><input type="${many?'checkbox':'radio'}" name="${k}" id="${k}-${i}" value="${i}" ${(many?(v[k]||[]).includes(i):v[k]===i)?'checked':''}><span ${k==='fur'?`class="sw" style="background:${FUR[i][0]}"`:''}>${k==='fur'?`<i style="position:absolute;clip-path:inset(50%)">${x}</i>`:x}</span></label>`).join('')}</div></fieldset>`};
 const text=(k,v)=>`<label class="f" for="${k}">${TXT[k][0]}<input id="${k}" name="${k}" maxlength="${TXT[k][1]}" value="${esc(v[k]??'')}" autocomplete="off"></label>`;
 const base={ears:0,fur:0,size:1,energy:1,mood:2,sex:0,goal:[0,1],likes:[],time:[]};
@@ -133,7 +153,7 @@ const drawForm=()=>{const v={...base,...st.me,...st.draft};
 $('form').innerHTML=`<div class="card"><div class="pad"><div class="who"><div id="prev" style="flex:none">${face(v)}</div><h2>Собака</h2></div>${ask('ears',v)}${ask('fur',v)}<div class="two">${text('dog',v)}${text('breed',v)}<label class="f" for="age">Возраст, лет<input id="age" name="age" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(v.age??'')}"></label></div>${['sex','size','energy','dogs','likes','vac'].map(k=>ask(k,v)).join('')}</div></div><div class="card"><div class="pad"><h2>Вы</h2><div class="two">${text('owner',v)}${text('area',v)}</div>${['goal','time','mood'].map(k=>ask(k,v)).join('')}${text('tg',v)}<p class="mute">Анкету видят участники «Рядом». Telegram увидят только те, с кем вы оба согласились познакомиться. Не пишите адрес и телефон.</p><label class="row" for="adult" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" id="adult" name="adult" style="width:24px;height:24px;flex:none;accent-color:var(--go)" ${v.adult||st.me?'checked':''}><span>Мне есть 18 лет</span></label></div></div><button class="go" type="submit" style="min-height:58px">Сохранить анкету</button>`};
 const drawMine=()=>{$('metitle').textContent=st.me?'Ваша анкета':'Расскажите о вас двоих';$('mine').innerHTML=st.me?`<div class="card"><div class="pad">${head(st.me)}<p>Вас уже видят соседи.</p><button class="go" data-act="invite">Скопировать приглашение</button><details><summary class="mute" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Удалить анкету</summary><p>Анкета, Telegram и все знакомства удалятся навсегда.</p><button data-act="wipe" style="margin-top:10px">Да, удалить</button></details></div></div>`:''};
 let tt;const say=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
-const show=(t,top=true)=>{tab=t;for(const x of['pairs','friends','me'])$('v-'+x).hidden=x!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({pairs:drawPairs,friends:drawFriends,me:()=>{drawMine();drawForm()}})[t]();if(top)scrollTo(0,0)};
+const show=(t,top=true)=>{tab=t;for(const x of['walks','pairs','friends','me'])$('v-'+x).hidden=x!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({walks:drawWalks,pairs:drawPairs,friends:drawFriends,me:()=>{drawMine();drawForm()}})[t]();if(top)scrollTo(0,0)};
 const invitation=()=>'Я ищу компанию для прогулок с собакой. Заполни анкету, и увидишь, кто из соседей вам подходит:\n'+location.href.split('#')[0];
 const copy=async(s,ok,fallback)=>{try{await navigator.clipboard.writeText(s);say(ok)}catch{if(fallback)fallback();else say('Не удалось скопировать. Выделите текст и скопируйте вручную.')}};
 const wait=(t,retry)=>{$('wait').hidden=!t;$('waittext').textContent=t||'';$('retry').hidden=!retry};
@@ -145,9 +165,11 @@ const[p,q,c]=(await Promise.all([sb.from('profiles').select('*').order('created_
 st.tg={};for(const x of c)if(/^[A-Za-z]\w{3,31}$/.test(x.tg))st.tg[x.id]=x.tg;
 const all=p.map(clean).filter(Boolean);st.me=all.find(x=>x.id===st.uid)||null;if(st.me)st.me.tg=st.tg[st.uid]||'';
 st.people=all.filter(x=>x.id!==st.uid);st.reqs=q;st.ready=true;
+const ws=await Promise.all(['walks','walk_places','walk_joins'].map(t=>sb.from(t).select('*')));st.walksOff=ws.some(x=>x.error);
+if(!st.walksOff){st.walks=ws[0].data;st.places={};for(const x of ws[1].data)st.places[x.id]=String(x.place);st.joins=ws[2].data}
 const n=q.filter(x=>x.status==='new'&&x.to_id===st.uid&&byId(x.from_id)).length;document.querySelector('nav [data-go=friends]').textContent='Друзья'+(n?' ('+n+')':'');
 }finally{loading=null}})();
-const paint=()=>({pairs:drawPairs,friends:drawFriends,me:drawMine})[tab]?.();
+const paint=()=>({walks:drawWalks,pairs:drawPairs,friends:drawFriends,me:drawMine})[tab]?.();
 const act=async f=>{try{ok(await f());await load();paint();return true}catch(e){problem(e);return false}};
 document.addEventListener('click',async e=>{
 const g=e.target.closest('[data-go]');if(g)return show(g.dataset.go);
@@ -158,6 +180,9 @@ b.disabled=true;const R=()=>sb.from('requests');
 if(a==='ask'&&await act(()=>R().insert({to_id:id})))say('Заявка отправлена. Ответ появится в «Друзьях».');
 if(a==='yes'&&await act(()=>R().update({status:'yes'}).eq('from_id',id).eq('to_id',st.uid)))say('Теперь вы друзья. Напишите первыми!');
 if(a==='drop')await act(()=>R().delete().or(`and(from_id.eq.${id},to_id.eq.${st.uid}),and(from_id.eq.${st.uid},to_id.eq.${id})`));
+if(a==='endwalk'&&await act(()=>sb.from('walks').delete().eq('id',st.uid)))say('Прогулка завершена');
+if(a==='join'&&await act(()=>sb.from('walk_joins').insert({walker_id:id})))say('Отлично! '+p.owner+' увидит, что вы идёте.');
+if(a==='leave')await act(()=>sb.from('walk_joins').delete().eq('walker_id',id).eq('who_id',st.uid));
 if(a==='block'||a==='report'){const why=$('why-'+id).value.trim();
 if(a==='report'&&!why){say('Напишите, что случилось');$('why-'+id).focus()}
 else if(a==='block'||await act(()=>sb.from('reports').insert({who_id:id,reason:why})))if(await act(()=>sb.from('blocks').insert({who_id:id})))say('Готово. Вы больше не видите друг друга.')}
@@ -174,17 +199,25 @@ const p=clean({...o,id:st.uid});if(!p.tg)return stop('tg','Проверьте и
 const{tg,...row}=p,b=$('form').querySelector('[type=submit]');b.disabled=true;
 try{ok(await sb.from('profiles').upsert({...row,adult:true}));ok(await sb.from('contacts').upsert({id:st.uid,tg}));st.draft={};save();await load();show('pairs');say('Анкета сохранена, соседи вас видят')}catch(x){problem(x)}
 b.disabled=false});
+$('mywalk').addEventListener('input',e=>{const t=e.target,w=st.w;if(t.name==='when'){w.when=t.value;$('watbox').hidden=t.value!=='at'}if(t.name==='only')w.only=t.value==='1';if(t.id==='wat')w.at=t.value;if(t.id==='wplace')w.place=t.value});
+$('mywalk').addEventListener('submit',async e=>{e.preventDefault();const w=st.w,d=new Date();
+if(w.when==='hour')d.setHours(d.getHours()+1);
+if(w.when==='at'){if(!/^\d\d:\d\d$/.test(w.at)){$('wat').focus();return say('Укажите время')}const[h,m]=w.at.split(':').map(Number);d.setHours(h,m,0,0);if(d<new Date(Date.now()-6e4))d.setDate(d.getDate()+1)}
+const b=$('wform').querySelector('[type=submit]');b.disabled=true;
+try{ok(await sb.from('walks').delete().eq('id',st.uid));ok(await sb.from('walks').insert({id:st.uid,starts_at:d.toISOString(),until_at:new Date(+d+36e5).toISOString(),friends_only:w.only}));
+const place=w.place.replace(/\s+/g,' ').trim();if(place)ok(await sb.from('walk_places').insert({id:st.uid,place}));w.when='now';w.at='';await load();drawWalks();scrollTo(0,0);say('Готово, вас видно. Отметка исчезнет через час прогулки.')}
+catch(x){console.error(x);say(x?.code==='42501'?'Проверьте время на телефоне и попробуйте ещё раз':'Нет связи. Попробуйте ещё раз.');b.disabled=false}});
 const start=async()=>{const c=window.RYADOM||{};
 if(!/^https:\/\//.test(c.url||'')||!c.key||/ВСТАВЬТЕ/.test(c.url+c.key))return wait('Страничка ещё не подключена к базе. Впишите адрес и ключ в файл config.js.');
 if(/^sb_secret_/.test(c.key))return wait('В config.js вписан секретный ключ. Уберите его, создайте новый в Supabase и впишите ключ Publishable.');
 if(!window.supabase)return wait('Не удалось загрузиться. Проверьте интернет.',true);
 wait('Загружаем соседей…');
 try{sb??=window.supabase.createClient(c.url,c.key);let{session}=ok(await sb.auth.getSession());if(!session)session=ok(await sb.auth.signInAnonymously()).session;
-st.uid=session.user.id;await load();wait('');if(tab==='me'&&st.me&&!Object.keys(st.draft).length)show('me',false);else paint();if(!st.me&&tab==='pairs')show('me')}
+st.uid=session.user.id;await load();wait('');if(tab==='me'&&st.me&&!Object.keys(st.draft).length)show('me',false);else paint();if(!st.me&&tab!=='me')show('me')}
 catch(e){console.error(e);wait('Не получилось связаться с базой. Попробуйте ещё раз чуть позже.',true)}};
 $('retry').onclick=()=>window.supabase?start():location.reload();
-setInterval(()=>{const f=document.activeElement;if(st.ready&&!document.hidden&&tab!=='me'&&!f?.matches('input')&&!document.querySelector('details[open]'))load().then(paint).catch(()=>{})},60000);
-show('pairs');start();
+setInterval(()=>{const f=document.activeElement;if(st.ready&&!document.hidden&&tab!=='me'&&!f?.matches('input:not([type=radio])')&&!document.querySelector('details[open]'))load().then(paint).catch(()=>{})},60000);
+show('walks');start();
 }
 </script>
 </body>
