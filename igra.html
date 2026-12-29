@@ -27,6 +27,13 @@ button,.btn{min-height:46px;border:0;border-radius:16px;padding:10px 16px;backgr
 #board{display:grid;gap:6px}.pl{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:9px 12px;font-weight:600}.pl i{flex:none;width:18px;height:18px;border-radius:6px;border:3px solid}.pl span{flex:1;overflow-wrap:anywhere}
 input{width:100%;min-height:52px;border:2px solid #4E7464;border-radius:16px;padding:0 16px;background:var(--bg);color:var(--ink);font:700 18px Onest,system-ui,sans-serif;text-transform:uppercase}
 dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);padding:22px;max-width:min(92vw,460px)}dialog::backdrop{background:rgba(5,12,9,.8)}dialog form{display:grid;gap:12px}
+#shop{width:100%;max-width:560px;height:100%;max-height:100%;margin:0 auto;border-radius:0;padding:0;background:var(--bg);overflow:hidden}#shop[open]{display:flex;flex-direction:column}
+.sh{display:flex;align-items:center;gap:10px;padding:12px 14px}.sh h2{flex:1}.sh b{color:var(--gold);font-variant-numeric:tabular-nums}.sh button{width:46px;padding:0;font-size:22px}
+#pv{display:block;width:100%;height:180px;flex:none;background:#1A2A22}
+.tabs{display:flex;gap:6px;padding:12px 14px 4px}.tabs button{flex:1;padding:8px 4px;font-size:14px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+#items{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px 14px 14px;align-content:start;grid-auto-rows:max-content}
+.it{display:grid;gap:4px;justify-items:center;padding:10px 8px 12px;background:var(--card);border:3px solid transparent;border-radius:20px}.it[aria-pressed=true]{border-color:var(--ink)}.it canvas,.it svg{width:100%;height:92px}.it small{font:600 14px Onest,system-ui,sans-serif;color:var(--gold)}.it small.own{color:var(--mute)}
+.buy{padding:12px 14px 16px;background:var(--card);display:grid;gap:8px}.buy p{font-size:15px;color:var(--mute);min-height:21px}.go:disabled{background:#2C5142;color:var(--ink);cursor:default}
 </style>
 </head>
 <body>
@@ -39,11 +46,13 @@ dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);paddi
 <div class="sum"><div><span class="mute">Косточки</span><b class="gold" id="bones">0</b></div><div><b id="rate"></b><span class="mute" id="area"></span></div></div>
 <p id="msg" role="status"></p>
 <button class="go" id="walk"></button>
-<div class="row"><button id="more" aria-expanded="false">Кто в комнате</button><button id="demo">Показать, как играть</button></div>
+<div class="row"><button id="open">Магазин</button><button id="more" aria-expanded="false">Кто в комнате</button><button id="demo">Показать, как играть</button></div>
 <div id="extra" style="display:grid;gap:10px" hidden><div id="board"></div><p class="mute" id="reset"></p><button id="home"></button><button id="leave">Выйти из комнаты</button></div>
 </div>
 <div id="gate" style="display:grid;gap:12px"><h2 id="gt">Загружаем игру…</h2><p id="gp"></p><form id="join" class="row" hidden><input id="code" maxlength="12" autocomplete="off" aria-label="Код комнаты" placeholder="Код комнаты"><button class="go" type="submit">Войти</button></form><a class="btn go" id="login" href="index.html" hidden>Открыть анкету</a><button id="demo2">Показать, как играть</button></div>
 </section>
+<dialog id="shop" aria-labelledby="sht"><div class="sh"><h2 id="sht">Магазин</h2><b id="purse"></b><button id="shut" aria-label="Закрыть магазин">×</button></div><canvas id="pv" role="img" aria-label="Примерка"></canvas>
+<div class="tabs" id="tabs"></div><div id="items"></div><div class="buy"><p id="hint" role="status"></p><button class="go" id="buy"></button></div></dialog>
 <dialog id="rules"><form method="dialog"><h2>Перед прогулкой</h2>
 <p>Идите пешком. За собакой тянется линия. Замкните петлю, и всё внутри станет вашим.</p>
 <p><b>К морю нельзя.</b> Берег и пляжи Одесской области закрыты, поэтому в игре их нет. Затемнённые места внутри пунктира тоже не захватываются.</p>
@@ -51,6 +60,7 @@ dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);paddi
 <p>Держите экран включённым, но смотрите на дорогу и на собаку. Устала собака, значит, хватит.</p>
 <button class="go" value="ok">Понятно, идём</button><button value="no">Не сейчас</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vid.js?v=1"></script>
 <script>
 {
 const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JYsGDjfzDcQDbmW7ADsQKg_gunNi7YG'};
@@ -90,17 +100,31 @@ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=z+'/'+x+'/'+y;seen.add(k)
 const l=Math.round((x-V.x*n)*s+W/2),t=Math.round((y-V.y*n)*s+H/2);i.style.cssText+=`;left:${l}px;top:${t}px;width:${Math.ceil(s)+1}px;height:${Math.ceil(s)+1}px`}
 for(const[k,i]of imgs)if(!seen.has(k)){i.remove();imgs.delete(k)}};
 const line=(l,close)=>{ctx.beginPath();l.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(close)ctx.closePath()};
-const FUR=[['#C98B4E','#7A4A24','#FFF4E6'],['#3B3F45','#24272B','#D9A566'],['#B9B4AA','#8E887C','#FFFFFF'],['#F1E6D2','#D8C29C','#FFFFFF'],['#6B432A','#472A19','#D8B08C'],['#E39A54','#C67A35','#FFFFFF']],faces={};
-const face=(fur,ears)=>faces[fur+'-'+ears]??=(()=>{const[f,e,m]=FUR[fur]||FUR[0],i=new Image();i.onload=()=>dirty=true;i.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="8 4 84 84">${ears===1?`<path d="M27 40L24 8Q38 12 47 26ZM73 40L76 8Q62 12 53 26Z" fill="${e}"/>`:''}<path d="M50 20C69 20 77 34 76 50C75 70 64 84 50 84C36 84 25 70 24 50C23 34 31 20 50 20Z" fill="${f}"/><path d="M50 22C54 30 55 42 58 50C68 54 68 78 50 79C32 78 32 54 42 50C45 42 46 30 50 22Z" fill="${m}"/>${ears===1?'':`<path d="M36 22C22 20 13 32 14 50C15 63 24 66 27 56C29 46 30 34 36 22ZM64 22C78 20 87 32 86 50C85 63 76 66 73 56C71 46 70 34 64 22Z" fill="${e}"/>`}<circle cx="37" cy="46" r="4.500"/><circle cx="63" cy="46" r="4.500"/><path d="M43 57Q50 53 57 57Q56 64 50 65Q44 64 43 57Z"/></svg>`);return i})();
+/* ---------- looks: everything drawn lives in vid.js ---------- */
+const ART={suit:{},color:{},pattern:{},trail:{},...window.ART},faces={},tilesP={};
+const face=p=>{const k=[p.fur??2,p.ears??1,p.look?.suit||''].join();if(!ART.dog)return null;return faces[k]??=(()=>{const i=new Image();i.onload=()=>{dirty=true;if($('shop').open)fitting()};i.src='data:image/svg+xml,'+encodeURIComponent(ART.dog(p.fur??2,p.ears??1,p.look?.suit));return i})()};
+const colOf=p=>{const c=ART.color[p?.look?.color];if(c)return c;const[a,f]=COL[p?.color??0];return{a,b:a,f}};
+const paintOf=(c,col,x0,y0,x1,y1)=>{if(col.a===col.b)return col.a;const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,col.a);g.addColorStop(1,col.b);return g};
+const patternOf=(c,id,col,x,y)=>{const k=id+col;tilesP[k]??=(()=>{const t=document.createElement('canvas');t.width=t.height=96;const q=t.getContext('2d');q.scale(2,2);q.fillStyle=q.strokeStyle=col;ART.pattern[id].draw(q);return t})();const f=c.createPattern(tilesP[k],'repeat');f.setTransform(new DOMMatrix([.5,0,0,.5,x,y]));return f};
+const land=(c,ls,col,pat)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;c.beginPath();for(const l of ls){l.forEach((q,i)=>{i?c.lineTo(...q):c.moveTo(...q);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});c.closePath()}if(!ls.length)return;
+c.globalAlpha=.68;c.fillStyle=col.f;c.fill('evenodd');if(ART.pattern[pat]){c.globalAlpha=.42;c.fillStyle=patternOf(c,pat,col.a,x0,y0);c.fill('evenodd')}
+c.globalAlpha=1;c.shadowColor=col.a;c.shadowBlur=10;c.strokeStyle=paintOf(c,col,x0,y0,x1,y1);c.lineWidth=4;c.stroke();c.shadowBlur=0};
+const tail=(c,l,col,id)=>{if(l.length<2)return;const t=ART.trail[id],path=(d=0)=>{c.beginPath();l.forEach((p,i)=>{const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],n=Math.hypot(b[0]-a[0],b[1]-a[1])||1;c.lineTo(p[0]-(b[1]-a[1])/n*d,p[1]+(b[0]-a[0])/n*d)})};
+if(t?.bands){t.bands.forEach((k,i)=>{path((i-(t.bands.length-1)/2)*3);c.strokeStyle=k;c.lineWidth=3.6;c.stroke()});return}
+if(!t){path();c.shadowColor=col.a;c.shadowBlur=16;c.strokeStyle=col.a;c.lineWidth=11;c.stroke();c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.stroke();return}
+path();c.globalAlpha=t.line||.3;c.strokeStyle=col.a;c.lineWidth=t.line?5:20;c.stroke();c.globalAlpha=1;
+let left=t.step/2,n=0;for(let i=1;i<l.length;i++){const[a,b]=l[i-1],[x,y]=l[i],d=Math.hypot(x-a,y-b),g=Math.atan2(y-b,x-a);let s=left;while(s<=d){c.save();c.translate(a+(x-a)*s/d,b+(y-b)*s/d);t.at(c,g,n++,col.a);c.restore();s+=t.step}left=s-d}};
+// a dog in a round frame; a costume may stick out of the top
+const dogAt=(c,x,y,r,p)=>{const col=colOf(p),f=face(p),k=r*2.5;c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=p.look?.suit?col.f:'#F6DFB8';c.fill();c.lineWidth=4;c.strokeStyle=paintOf(c,col,x,y-r,x,y+r);c.stroke();
+if(f?.complete&&f.naturalWidth){c.save();c.beginPath();c.moveTo(x-r*2,y-r*2);c.lineTo(x+r*2,y-r*2);c.lineTo(x+r*2,y);c.lineTo(x+r,y);c.arc(x,y,r-1,0,Math.PI);c.lineTo(x-r*2,y);c.closePath();c.clip();if(p.look?.suit)c.drawImage(f,x-k/2,y-k*.56,k,k);else c.drawImage(f,x-r*1.1,y-r*1.15,r*2.2,r*2.2);c.restore()}};
 const draw=()=>{const st=demo||S,players=st?.players||[],me=players.find(p=>p.me),tr=demo?demo.trail:trail;ctx.clearRect(0,0,W,H);
 if(st?.zone){const z=st.zone.map(ll);ctx.beginPath();ctx.rect(0,0,W,H);z.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle='rgba(6,14,10,.58)';ctx.fill('evenodd');line(z,true);ctx.setLineDash([8,8]);ctx.strokeStyle='rgba(243,247,241,.6)';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);for(const q of st.closed){line(q.map(ll),true);ctx.fillStyle='rgba(6,14,10,.72)';ctx.fill();ctx.strokeStyle='rgba(243,247,241,.45)';ctx.setLineDash([4,7]);ctx.stroke();ctx.setLineDash([])}}
 ctx.lineJoin=ctx.lineCap='round';
-for(const p of players){const[a,b]=COL[p.color];const ls=p.loops.map(l=>l.map(px));ctx.beginPath();for(const l of ls){l.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.closePath()}
-ctx.globalAlpha=.68;ctx.fillStyle=b;ctx.fill('evenodd');ctx.globalAlpha=1;ctx.shadowColor=a;ctx.shadowBlur=10;ctx.strokeStyle=a;ctx.lineWidth=4;ctx.stroke();ctx.shadowBlur=0}
-for(const p of players)if(p.mid&&!p.me){const[x,y]=px(p.mid),t=p.dog;ctx.font='700 13px Onest,system-ui,sans-serif';const w=ctx.measureText(t).width+18;ctx.fillStyle=COL[p.color][0];ctx.beginPath();ctx.roundRect(x-w/2,y-13,w,26,13);ctx.fill();ctx.fillStyle='#0B1A14';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1)}
-const c=COL[me?.color??0][0],head=demo?tr.at(-1):pos;
-if(tr.length>1){line(tr.map(ll));ctx.shadowColor=c;ctx.shadowBlur=16;ctx.strokeStyle=c;ctx.lineWidth=11;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;ctx.stroke()}
-if(head){const[x,y]=ll(head);ctx.beginPath();ctx.arc(x,y,21,0,TAU);ctx.fillStyle='#F6DFB8';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=c;ctx.stroke();const f=face(me?.fur??2,me?.ears??1);if(f.complete&&f.naturalWidth)ctx.drawImage(f,x-16,y-16,32,32)}};
+for(const p of players)land(ctx,p.loops.map(l=>l.map(px)),colOf(p),p.look?.pattern);
+const head=demo?tr.at(-1):pos;
+for(const p of players)if(p.mid&&(!p.me||!head&&p.look?.suit)){const[x,y]=px(p.mid),t=p.dog,o=p.look?.suit?17:0;if(o)dogAt(ctx,x,y-o,24,p);ctx.font='700 13px Onest,system-ui,sans-serif';const w=ctx.measureText(t).width+18;ctx.fillStyle=colOf(p).a;ctx.beginPath();ctx.roundRect(x-w/2,y-13+o,w,26,13);ctx.fill();ctx.fillStyle='#0B1A14';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1+o)}
+if(tr.length>1)tail(ctx,tr.map(ll),colOf(me),me?.look?.trail);
+if(head)dogAt(ctx,...ll(head),me?.look?.suit?27:21,me||{})};
 const loop=()=>{if(dirty&&W){dirty=false;tiles();draw()}requestAnimationFrame(loop)};
 const zoom=(d,x=W/2,y=H/2)=>{const a=scale(),ax=(x-W/2)/a+V.x,ay=(y-H/2)/a+V.y;V.z=Math.max(12.5,Math.min(18.5,V.z+d));const b=scale();V.x=ax-(x-W/2)/b;V.y=ay-(y-H/2)/b;dirty=true};
 const pts=new Map(),spot=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -127,11 +151,11 @@ $('win').textContent=demo?'Показ, не игра':(w.open?'Захват ещ
 $('game').hidden=!me;$('gate').hidden=!!me;if(!me)return;
 const n=me.set.size,rate=n*.002;$('bones').textContent=((me.bones||0)+rate*(Date.now()-(demo?demo.at:at))/1000).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
 $('rate').textContent='+'+rate.toFixed(2).replace('.',',')+' в секунду';$('area').textContent='Ваша земля: '+ha(n*100);
-$('walk').textContent=demo?'Закончить показ':walking?'Закончить прогулку':w.open?'Идём захватывать':'Откроется через '+hms(w.left);$('walk').disabled=!demo&&!walking&&!w.open;$('walk').style.opacity=$('walk').disabled?.55:1;$('demo').hidden=!!demo||walking;
+$('walk').textContent=demo?'Закончить показ':walking?'Закончить прогулку':w.open?'Идём захватывать':'Откроется через '+hms(w.left);$('walk').disabled=!demo&&!walking&&!w.open;$('walk').style.opacity=$('walk').disabled?.55:1;$('demo').hidden=!!demo||walking;$('open').hidden=!!demo;if($('shop').open)till();
 $('msg').textContent=note||(walking?'Замкните петлю или вернитесь на свою землю.':w.open?'Сделайте круг, и всё внутри станет вашим.':'Земля сейчас заморожена, но косточки за неё капают.');
 if(st.reset){const m=Math.max(0,Math.floor((st.reset-Date.now()-skew)/6e4));$('reset').textContent=`Карта обнулится в воскресенье в 21:00, через ${Math.floor(m/1440)} д ${Math.floor(m/60)%24} ч. Косточки останутся.`}
 $('home').textContent=getHome()?'Дом скрыт. Показывать снова':'Я дома: не записывать рядом'};
-const board=()=>{$('board').innerHTML=(demo||S).players.map(p=>`<div class="pl"><i style="background:${COL[p.color][1]};border-color:${COL[p.color][0]}"></i><span>${esc(p.dog)}${p.owner?' и '+esc(p.owner):''}${p.me?' (вы)':''}</span>${ha(p.set.size*100)}</div>`).join('')};
+const board=()=>{$('board').innerHTML=(demo||S).players.map(p=>`<div class="pl"><i style="background:${colOf(p).f};border-color:${colOf(p).a}"></i><span>${esc(p.dog)}${p.owner?' и '+esc(p.owner):''}${p.me?' (вы)':''}</span>${ha(p.set.size*100)}</div>`).join('')};
 $('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);board();size()};
 $('home').onclick=()=>{if(getHome()){localStorage.removeItem(HOME);return say('Точка дома удалена с этого телефона')}
 navigator.geolocation?.getCurrentPosition(g=>{try{localStorage.setItem(HOME,JSON.stringify([g.coords.latitude,g.coords.longitude]));say('Готово: в 150 метрах от дома линия не пишется. Точка хранится только в телефоне.')}catch{say('Телефон не дал сохранить точку')}},()=>say('Телефон не дал узнать место'),{enableHighAccuracy:true,timeout:15000})};
@@ -139,12 +163,12 @@ navigator.geolocation?.getCurrentPosition(g=>{try{localStorage.setItem(HOME,JSON
 const poly=t=>[...t.matchAll(/\(([\d.]+),([\d.]+)\)/g)].map(m=>[+m[2],+m[1]]);
 const why=e=>e?.code==='P0001'?e.message:null;
 const load=async()=>{const r=await sb.rpc('g_state');if(r.error)throw r.error;if(!r.data){S=null;return false}
-const d=r.data;skew=d.now-Date.now();at=Date.now();S={reset:d.reset,name:d.name,zone:poly(d.zone),closed:(d.closed||[]).map(poly),players:(d.players||[]).map(prepare)};if(!$('extra').hidden)board();dirty=true;return true};
+const d=r.data;skew=d.now-Date.now();at=Date.now();S={reset:d.reset,name:d.name,zone:poly(d.zone),closed:(d.closed||[]).map(poly),shop:d.shop,owned:d.owned||[],players:(d.players||[]).map(prepare)};if(!$('extra').hidden)board();dirty=true;return true};
 const gate=(t,p,o={})=>{S=null;$('gt').textContent=t;$('gp').textContent=p;$('join').hidden=!o.join;$('login').hidden=!o.login;paint();size()};
 const enter=async()=>{try{if(await load()){paint();size();resume()}else gate('Комната по приглашению','Попросите код у того, кто вас позвал. В пробной комнате пять мест.',{join:1})}
 catch(e){console.error(e);gate(e?.code==='PGRST202'?'Игра ещё настраивается':'Нет связи',e?.code==='PGRST202'?'База для захвата пока не готова.':'Проверьте интернет и обновите страницу.')}};
 $('join').onsubmit=async e=>{e.preventDefault();const r=await sb.rpc('g_join',{room_code:$('code').value});if(r.error)return $('gp').textContent=why(r.error)||'Нет связи. Попробуйте ещё раз.';enter()};
-let sure=0;$('leave').onclick=async()=>{if(Date.now()-sure>5000){sure=Date.now();return say('Земля и косточки пропадут. Нажмите ещё раз, чтобы выйти.')}stop();const r=await sb.rpc('g_leave');if(r.error)return say('Нет связи. Попробуйте ещё раз.');note='';enter()};
+let sure=0;$('leave').onclick=async()=>{if(Date.now()-sure>5000){sure=Date.now();return say('Земля и косточки пропадут, покупки останутся. Нажмите ещё раз, чтобы выйти.')}stop();const r=await sb.rpc('g_leave');if(r.error)return say('Нет связи. Попробуйте ещё раз.');note='';enter()};
 /* ---------- walking ---------- */
 const TR='ryadom.trail',keep=()=>{try{trail.length?localStorage.setItem(TR,JSON.stringify(trail)):localStorage.removeItem(TR)}catch{}};
 const resume=()=>{try{const t=JSON.parse(localStorage.getItem(TR)||'[]');if(Array.isArray(t)&&t.length>1&&Date.now()-t.at(-1)[2]<18e4&&win().open){trail=t;note='Прогулка прервалась. Нажмите кнопку, чтобы продолжить.'}else localStorage.removeItem(TR)}catch{}paint();dirty=true};
@@ -166,6 +190,33 @@ $('walk').onclick=()=>{if(demo)return endDemo();if(walking)return stop('Прог
 let day='';try{day=localStorage.getItem('ryadom.rules')}catch{}if(day===new Date().toDateString())return begin();$('rules').returnValue='';$('rules').showModal()};
 $('rules').onclose=()=>{if($('rules').returnValue!=='ok')return;try{localStorage.setItem('ryadom.rules',new Date().toDateString())}catch{}begin()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(walking){awake();if(trail.length&&Date.now()-trail.at(-1)[2]>9e4)say('Пока экран был выключен, линия не писалась.')}if(S)load().then(paint).catch(()=>{})});
+/* ---------- shop ---------- */
+const SLOT={suit:'Костюмы',color:'Цвет',pattern:'Узор',trail:'След'};let slot='suit',pick=null,busy=false,told='';
+const mine=()=>S.players.find(p=>p.me),purse=()=>(mine().bones||0)+mine().set.size*.002*(Date.now()-at)/1000,num=n=>Math.floor(n).toLocaleString('ru-RU');
+const tried=()=>{const m=mine();return{...m,look:{...m.look,...(pick?{[slot]:pick}:{})}}};
+const canvas=(cv,h)=>{const w=cv.clientWidth||160,d=2;cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.scale(d,d);c.lineJoin=c.lineCap='round';return[c,w]};
+const blob=(x,y,a,b)=>Array.from({length:48},(_,i)=>{const t=i/48*TAU,k=1+.09*Math.sin(t*3+1)+.05*Math.cos(t*5);return[x+Math.cos(t)*a*k,y+Math.sin(t)*b*k]});
+const fitting=()=>{if(!S)return;const[c,w]=canvas($('pv'),180),p=tried(),col=colOf(p);c.strokeStyle='#2B4438';c.lineWidth=9;for(const x of[.12,.42,.78]){c.beginPath();c.moveTo(w*x,-9);c.lineTo(w*x+26,220);c.stroke()}for(const y of[40,120,190]){c.beginPath();c.moveTo(-9,y);c.lineTo(w+9,y-18);c.stroke()}
+land(c,[blob(w*.27,94,w*.2,64)],col,p.look.pattern);const l=[];for(let i=0;i<=40;i++){const t=i/40;l.push([w*(.36+.34*t),150-50*t+Math.sin(t*7)*17])}tail(c,l,col,p.look.trail);dogAt(c,w*.74,98,54,p)};
+const stock=()=>{const m=mine(),own=id=>S.owned.includes(id);$('purse').textContent='Косточки: '+num(purse());
+$('tabs').innerHTML=Object.entries(SLOT).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===slot}">${v}</button>`).join('');
+const ids=Object.keys(ART[slot]).filter(id=>S.shop?.[id]!=null).sort((a,b)=>S.shop[a]-S.shop[b]);
+$('items').innerHTML=ids.map(id=>`<button class="it" data-i="${id}" aria-pressed="${id===pick}">${slot==='suit'?ART.dog(m.fur,m.ears,id):'<canvas></canvas>'}${esc(ART[slot][id].name)}<small class="${own(id)?'own':''}">${m.look?.[slot]===id?'Надето':own(id)?'Куплено':num(S.shop[id])}</small></button>`).join('')||'<p class="mute">Магазин ещё настраивается.</p>';
+if(slot!=='suit')document.querySelectorAll('.it').forEach(b=>{const id=b.dataset.i,[c,w]=canvas(b.querySelector('canvas'),92),p={...m,look:{...m.look,[slot]:id}},col=colOf(p);if(slot==='trail')tail(c,Array.from({length:30},(_,i)=>[12+i*(w-24)/29,46+Math.sin(i/4)*20]),col,id);else land(c,[blob(w/2,46,Math.min(62,w*.36),32)],col,slot==='pattern'?id:null)})};
+const till=()=>{const m=mine(),b=$('buy'),h=$('hint');$('purse').textContent='Косточки: '+num(purse());b.hidden=!pick;if(!pick){h.textContent=told||'Нажмите на вещь, чтобы примерить.';return}
+const cost=S.shop[pick],own=S.owned.includes(pick),on=m.look?.[slot]===pick,need=cost-purse(),rate=m.set.size*.002;b.disabled=busy||(!own&&need>0);b.textContent=busy?'Секунду…':on?'Снять':own?'Надеть':'Купить за '+num(cost);
+const hr=need/rate/3600;h.textContent=told||(own?(slot==='trail'?'След видите только вы.':'Это видят все в комнате.'):need>0?'Не хватает '+num(need+1)+(rate?', это '+(hr<1?'меньше часа':hr<48?'около '+Math.ceil(hr)+' ч':'около '+Math.ceil(hr/24)+' дн.')+' с вашей землёй.':'. Захватите землю, и косточки начнут капать.'):slot==='trail'?'След видите только вы.':'Это увидят все в комнате.')};
+const show=()=>{stock();fitting();till()};
+$('open').onclick=()=>{if(!S||demo)return;told='';pick=mine().look?.[slot]||null;$('shop').showModal();show()};
+$('shut').onclick=()=>$('shop').close();
+$('tabs').onclick=e=>{const k=e.target.closest('[data-s]')?.dataset.s;if(!k)return;slot=k;told='';pick=mine().look?.[k]||null;show();$('items').scrollTop=0};
+$('items').onclick=e=>{const b=e.target.closest('.it');if(!b)return;told='';pick=b.dataset.i;document.querySelectorAll('.it').forEach(x=>x.setAttribute('aria-pressed',x===b));fitting();till()};
+$('buy').onclick=async()=>{if(busy||!pick)return;const id=pick,own=S.owned.includes(id),on=mine().look?.[slot]===id;busy=true;told='';till();
+let r;try{r=own?await sb.rpc('g_wear',{thing:id,put:!on}):await sb.rpc('g_buy',{thing:id});if(!r.error)await load()}catch(e){r={error:e}}busy=false;
+if(!S||!mine())return $('shop').close();
+if(r.error){console.error(r.error);told=why(r.error)||'Нет связи. Попробуйте ещё раз.'}else{told=own?(on?'Сняли.':'Надели!'):'Ваше! Уже надето.';if(!own)navigator.vibrate?.(120);if(on)pick=null}show();paint();dirty=true};
+$('shop').onclose=()=>{pick=null;told='';dirty=true};
+document.fonts?.ready.then(()=>dirty=true);
 /* ---------- a show without a walk ---------- */
 const P=(x,y)=>[46.4776+y/111200,30.7513+x/76700,0],path=q=>q.slice(1).flatMap((b,i)=>{const a=q[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/7);return Array.from({length:n},(_,k)=>P(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n))});
 const LOOPS=[path([[0,0],[60,90],[40,210],[170,260],[270,200],[250,60],[140,-20],[8,0]]),path([[230,215],[290,330],[430,340],[500,230],[430,110],[320,90],[245,120]])];
