@@ -114,7 +114,7 @@ $('zin').onclick=()=>zoom(.7);$('zout').onclick=()=>zoom(-.7);
 const center=p=>{V.x=wx(p[1]);V.y=wy(p[0]);dirty=true};
 $('me').onclick=()=>{follow=true;if(pos)return center(pos);navigator.geolocation?.getCurrentPosition(g=>{pos=[g.coords.latitude,g.coords.longitude];center(pos)},()=>say('Телефон не дал узнать место'),{enableHighAccuracy:true,timeout:15000})};
 /* ---------- hours of capture, Kyiv time ---------- */
-const WIN=[[36000,43200],[68400,73800]],fmt=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}),FMT=(()=>{try{return fmt('Europe/Kyiv')}catch{return fmt('Europe/Kiev')}})();
+const WIN=[[21600,86400]],fmt=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}),FMT=(()=>{try{return fmt('Europe/Kyiv')}catch{return fmt('Europe/Kiev')}})();
 const win=()=>{const[h,m,s]=FMT.format(new Date(Date.now()+skew)).split(':').map(Number),t=h*3600+m*60+s,o=WIN.find(w=>t>=w[0]&&t<w[1]),n=WIN.find(w=>t<w[0]);return{open:!!o,left:o?o[1]-t:(n?n[0]:86400+WIN[0][0])-t}};
 const hms=s=>{const h=Math.floor(s/3600);return(h?h+':'+two(Math.floor(s/60)%60):Math.floor(s/60))+':'+two(s%60)};
 const inZone=(p,z)=>{let r=false;for(let i=0,j=z.length-1;i<z.length;j=i++){const[a,b]=z[i],[c,d]=z[j];if((a>p[0])!==(c>p[0])&&p[1]<(d-b)*(p[0]-a)/(c-a)+b)r=!r}return r};
