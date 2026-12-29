@@ -34,7 +34,9 @@ dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);paddi
 #items{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px 14px 14px;align-content:start;grid-auto-rows:max-content}
 .it{display:grid;gap:4px;justify-items:center;padding:10px 8px 12px;background:var(--card);border:3px solid transparent;border-radius:20px}.it[aria-pressed=true]{border-color:var(--ink)}.it canvas,.it svg{width:100%;height:92px}.it small{font:600 14px Onest,system-ui,sans-serif;color:var(--gold)}.it small.own{color:var(--mute)}
 .buy{padding:12px 14px 16px;background:var(--card);display:grid;gap:8px}.buy p{font-size:15px;color:var(--mute);min-height:21px}.go:disabled{background:#2C5142;color:var(--ink);cursor:default}
-#medals{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 14px 18px;align-content:start;grid-auto-rows:max-content}.md{display:grid;gap:3px;justify-items:center;align-content:start;padding:10px 6px;background:var(--card);border-radius:18px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}.md svg{width:72px;height:85px}.md small{font:400 12.5px/1.25 Onest,system-ui,sans-serif;color:var(--mute)}.md small.on{color:var(--gold)}#medsum{padding:0 14px 10px;font-size:15px;color:var(--mute)}
+#medals{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 14px 18px;align-content:start;grid-auto-rows:max-content}.md{display:grid;gap:3px;justify-items:center;align-content:start;padding:10px 6px;background:var(--card);border-radius:18px;font-size:13px;line-height:1.25;letter-spacing:-.01em;hyphens:auto;overflow-wrap:break-word}.md svg{width:72px;height:85px}.md small{font:400 12.5px/1.25 Onest,system-ui,sans-serif;color:var(--mute)}.md small.on{color:var(--gold)}#fig{width:min(92vw,420px);max-height:92%;overflow-y:auto;text-align:left}#fig[open]{display:grid;gap:8px}#fig h3{margin:4px 0 0;font:700 15px Onest,system-ui,sans-serif;color:var(--gold)}#fgr{font-weight:600}#fgbox{position:relative;height:216px;display:grid;place-items:center;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#3A6B55,#10231B 72%)}#fgbox svg{height:206px;position:relative}
+#fgbox.new::before{content:"";position:absolute;width:560px;height:560px;left:calc(50% - 280px);top:calc(48% - 280px);background:repeating-conic-gradient(rgba(255,212,82,.32) 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 60%);mask:radial-gradient(circle,#000 20%,transparent 60%);animation:sp 16s linear infinite}#fgbox.new svg{animation:pop .7s cubic-bezier(.2,1.5,.4,1) both}@keyframes sp{to{transform:rotate(1turn)}}@keyframes pop{0%{transform:scale(.1) rotate(-14deg)}100%{transform:none}}@media(prefers-reduced-motion:reduce){#fgbox::before,#fgbox svg{animation:none!important}}
+#medsum{padding:8px 14px 10px;font-size:15px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -47,22 +49,23 @@ dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);paddi
 <div class="sum"><div><span class="mute">Косточки</span><b class="gold" id="bones">0</b></div><div><b id="rate"></b><span class="mute" id="area"></span></div></div>
 <p id="msg" role="status"></p>
 <button class="go" id="walk"></button>
-<div class="row"><button id="open">Магазин</button><button id="mopen">Медали</button><button id="more" aria-expanded="false">Комната</button></div>
+<div class="row"><button id="open">Магазин</button><button id="mopen">Награды</button><button id="more" aria-expanded="false">Комната</button></div>
 <div id="extra" style="display:grid;gap:10px" hidden><div id="board"></div><p class="mute" id="reset"></p><button id="demo">Показать, как играть</button><button id="home"></button><button id="leave">Выйти из комнаты</button></div>
 </div>
 <div id="gate" style="display:grid;gap:12px"><h2 id="gt">Загружаем игру…</h2><p id="gp"></p><form id="join" class="row" hidden><input id="code" maxlength="12" autocomplete="off" aria-label="Код комнаты" placeholder="Код комнаты"><button class="go" type="submit">Войти</button></form><a class="btn go" id="login" href="index.html" hidden>Открыть анкету</a><button id="demo2">Показать, как играть</button></div>
 </section>
 <dialog id="shop" aria-labelledby="sht"><div class="sh"><h2 id="sht">Магазин</h2><b id="purse"></b><button id="shut" aria-label="Закрыть магазин">×</button></div><canvas id="pv" role="img" aria-label="Примерка"></canvas>
 <div class="tabs" id="tabs"></div><div id="items"></div><div class="buy"><p id="hint" role="status"></p><button class="go" id="buy"></button></div></dialog>
-<dialog id="med" aria-labelledby="mdt"><div class="sh"><h2 id="mdt">Медали</h2><b id="mdn"></b><button id="mshut" aria-label="Закрыть медали">×</button></div><p id="medsum">Обведите зоомагазин петлёй и получите бронзу и 10 000 косточек. Продержите его сутки, будет серебро, трое суток, будет золото. Дни складываются, медали остаются навсегда.</p><div id="medals"></div></dialog>
+<dialog id="med" aria-labelledby="mdt"><div class="sh"><h2 id="mdt">Награды</h2><b id="mdn"></b><button id="mshut" aria-label="Закрыть медали">×</button></div><div class="tabs" id="mtabs"></div><p id="medsum"></p><div id="medals"></div></dialog>
+<dialog id="fig" aria-labelledby="fgn"><div id="fgbox"></div><p class="mute" id="fgr"></p><h2 id="fgn"></h2><p id="fga"></p><h3 id="fgh">История</h3><p id="fgt"></p><button class="go" id="fgx">На полку</button></dialog>
 <dialog id="rules"><form method="dialog"><h2>Перед прогулкой</h2>
-<p>Идите пешком. За собакой тянется линия. Замкните петлю, и всё внутри станет вашим. За зоомагазин внутри петли дают больше косточек и медаль.</p>
+<p>Идите пешком. За собакой тянется линия. Замкните петлю, и всё внутри станет вашим. За зоомагазин внутри петли дают больше косточек и медаль. А иногда на пути попадаются статуэтки собак.</p>
 <p><b>К морю нельзя.</b> Берег и пляжи Одесской области закрыты, поэтому в игре их нет. Затемнённые места внутри пунктира тоже не захватываются.</p>
 <p><b>Тревога:</b> сразу в укрытие, игра подождёт. Не ходите за петлёй по дорогам, дворам за забором и рядом с военными.</p>
 <p>Держите экран включённым, но смотрите на дорогу и на собаку. Устала собака, значит, хватит.</p>
 <button class="go" value="ok">Понятно, идём</button><button value="no">Не сейчас</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="vid.js?v=2"></script>
+<script src="vid.js?v=4"></script>
 <script>
 {
 const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JYsGDjfzDcQDbmW7ADsQKg_gunNi7YG'};
@@ -73,22 +76,22 @@ const COL=[['#FF6B2C','#7A2A0A'],['#38B6FF','#0B3E63'],['#C77DFF','#46216B'],['#
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 let sb=null,S=null,at=0,skew=0,trail=[],walking=false,watch=null,lock=null,sending=false,failed=0,follow=true,pos=null,lastFix=0,demo=null,note='';
 /* ---------- grid: the same 10 m cells as in the database ---------- */
-const K=(x,y)=>y*4096+x,cell=(la,lo)=>[Math.floor((lo-30.70)*7670),Math.floor((la-46.42)*11120)];
+const K=(x,y)=>(y+1024)*4096+x+1024,kx=k=>k%4096-1024,ky=k=>Math.floor(k/4096)-1024,cell=(la,lo)=>[Math.floor((lo-30.70)*7670),Math.floor((la-46.42)*11120)];
 const dist=(a,b)=>Math.hypot((a[1]-b[1])*76700,(a[0]-b[0])*111200);
 const length=t=>t.reduce((s,p,i)=>i?s+dist(p,t[i-1]):0,0);
 const cellsOf=t=>{const o=[];let l='';const add=(la,lo)=>{const c=cell(la,lo),k=c+'';if(k!==l){o.push(c);l=k}};t.forEach((p,i)=>{if(!i)return add(p[0],p[1]);const q=t[i-1],m=Math.max(1,Math.ceil(dist(p,q)/5));for(let j=1;j<=m;j++)add(q[0]+(p[0]-q[0])*j/m,q[1]+(p[1]-q[1])*j/m)});return o};
 // Flood from outside; whatever the trail and own land keep dry is captured.
 const enclosed=(t,mine)=>{if(t.length<6||length(t)<100)return null;
 const xs=cellsOf(dist(t[0],t.at(-1))<=25?[...t,t[0]]:t);let x0=1e9,x1=-1,y0=1e9,y1=-1;const box=(x,y)=>{x0=Math.min(x0,x-1);x1=Math.max(x1,x+1);y0=Math.min(y0,y-1);y1=Math.max(y1,y+1)};
-xs.forEach(c=>box(...c));for(const k of mine)box(k%4096,Math.floor(k/4096));
-const w=x1-x0+1,h=y1-y0+1,g=new Uint8Array(w*h);for(const k of mine)g[(Math.floor(k/4096)-y0)*w+k%4096-x0]=2;xs.forEach(([x,y])=>g[(y-y0)*w+x-x0]=1);
+xs.forEach(c=>box(...c));const L=[x0-150,x1+150,y0-150,y1+150];for(const k of mine){const x=kx(k),y=ky(k);if(x>=L[0]&&x<=L[1]&&y>=L[2]&&y<=L[3])box(x,y)}
+const w=x1-x0+1,h=y1-y0+1,g=new Uint8Array(w*h);for(const k of mine){const x=kx(k),y=ky(k);if(x>x0&&x<x1&&y>y0&&y<y1)g[(y-y0)*w+x-x0]=2}xs.forEach(([x,y])=>g[(y-y0)*w+x-x0]=1);
 const flood=(s,v)=>{const st=[s];let n=0;while(st.length){const c=st.pop(),x=c%w,y=(c-x)/w;for(const[a,b]of[[x+1,y],[x-1,y],[x,y+1],[x,y-1]])if(a>=0&&a<w&&b>=0&&b<h&&!g[b*w+a]){g[b*w+a]=v;n++;st.push(b*w+a)}}return n};
 g[0]=3;flood(0,3);let n=0;xs.forEach(([x,y])=>n+=flood((y-y0)*w+x-x0,4));if(n<4)return null;
 const out=[];g.forEach((v,i)=>{if(v===1||v===4)out.push(K(i%w+x0,Math.floor(i/w)+y0))});return out};
 /* ---------- smooth outlines ---------- */
 const TAU=Math.PI*2,wx=lo=>(lo+180)/360,wy=la=>{const s=Math.sin(la*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)};
 const outline=set=>{const next=new Map(),add=(a,b)=>{const k=a[0]+','+a[1];(next.get(k)||next.set(k,[]).get(k)).push(b)};
-for(const k of set){const x=k%4096,y=Math.floor(k/4096);if(!set.has(K(x,y-1)))add([x,y],[x+1,y]);if(!set.has(K(x+1,y)))add([x+1,y],[x+1,y+1]);if(!set.has(K(x,y+1)))add([x+1,y+1],[x,y+1]);if(!set.has(K(x-1,y)))add([x,y+1],[x,y])}
+for(const k of set){const x=kx(k),y=ky(k);if(!set.has(K(x,y-1)))add([x,y],[x+1,y]);if(!set.has(K(x+1,y)))add([x+1,y],[x+1,y+1]);if(!set.has(K(x,y+1)))add([x+1,y+1],[x,y+1]);if(!set.has(K(x-1,y)))add([x,y+1],[x,y])}
 const loops=[];for(const[k,v]of next)while(v.length){let p=k.split(',').map(Number),l=[];for(;;){const q=next.get(p[0]+','+p[1]);if(!q?.length)break;l.push(p);p=q.pop()}
 if(l.length<4)continue;for(let r=0;r<2;r++){const n=l.length;l=l.map((_,i)=>{let a=0,b=0;for(let d=-2;d<=2;d++){const z=l[(i+d+n)%n];a+=z[0];b+=z[1]}return[a/5,b/5]})}
 loops.push(l.map(([x,y])=>[wx(30.70+x/7670),wy(46.42+y/11120)]))}return loops};
@@ -112,7 +115,7 @@ text('garden','poi',['in',['get','subclass'],['literal',['park','garden']]],12,'
 {...text('area','place',is('suburb','quarter','neighbourhood'),13,'#E8F1EA',{'text-max-width':8}),maxzoom:15}]}})();
 const tiles=()=>{if(base==='gl')gl.jumpTo({center:[V.x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*V.y)))*180/Math.PI],zoom:V.z-1});else if(base==='img')raster()};
 const plain=()=>{if(base==='img')return;try{gl?.remove()}catch{}gl=null;base='img';$('tiles').className='img';$('tiles').textContent='';dirty=true};
-{const j=document.createElement('script');j.src='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.min.js';j.onerror=plain;
+{const j=document.createElement('script');j.src='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js';j.onerror=plain;
 j.onload=()=>{try{gl=new maplibregl.Map({container:'tiles',style:STYLE,interactive:false,attributionControl:false,fadeDuration:0,pixelRatio:Math.min(2,devicePixelRatio||1),center:[30.735,46.46],zoom:13});base='gl';dirty=true;
 let ok=false;gl.on('load',()=>{ok=true});gl.on('error',e=>console.warn('map',e?.error?.message));setTimeout(()=>{if(!ok)plain()},15000)}catch(e){console.warn(e);plain()}};document.head.append(j)}
 const raster=()=>{const z=Math.max(12,Math.min(18,Math.round(V.z))),n=2**z,s=scale()/n,seen=new Set(),x0=Math.floor(V.x*n-W/2/s),x1=Math.floor(V.x*n+W/2/s),y0=Math.floor(V.y*n-H/2/s),y1=Math.floor(V.y*n+H/2/s);
@@ -139,19 +142,23 @@ const dogAt=(c,x,y,r,p)=>{const col=colOf(p),f=face(p),k=r*2.5;c.beginPath();c.a
 if(f?.complete&&f.naturalWidth){c.save();c.beginPath();c.moveTo(x-r*2,y-r*2);c.lineTo(x+r*2,y-r*2);c.lineTo(x+r*2,y);c.lineTo(x+r,y);c.arc(x,y,r-1,0,Math.PI);c.lineTo(x-r*2,y);c.closePath();c.clip();if(p.look?.suit)c.drawImage(f,x-k/2,y-k*.56,k,k);else c.drawImage(f,x-r*1.1,y-r*1.15,r*2.2,r*2.2);c.restore()}};
 /* ---------- pet shops ---------- */
 const PET=.3,inShop=(p,q)=>p.set.has(K(...cell(q.lat,q.lon))),shops=()=>(demo||S)?.shops||[],holder=q=>(demo||S).players.find(p=>inShop(p,q)),rateOf=p=>p.set.size*.002+shops().filter(q=>inShop(p,q)).length*PET;
-const pins={},pinOf=(icon,c)=>pins[icon+c]??=(()=>{const i=new Image();i.onload=()=>dirty=true;i.src='data:image/svg+xml,'+encodeURIComponent(ART.pin(icon,c));return i})();
-const drawShops=()=>{if(!ART.pin)return;const r=V.z<13.6?9:V.z<15?13:18;for(const q of shops()){const[x,y]=ll([q.lat,q.lon]);if(x<-30||y<-30||x>W+30||y>H+30)continue;const h=holder(q),i=pinOf(q.icon,h?colOf(h).a:'#FFC83D');if(i.complete&&i.naturalWidth)ctx.drawImage(i,x-r,y-r,r*2,r*2);
-if(V.z>=15.4){ctx.font='600 12px Onest,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4;ctx.strokeStyle='#0B1A14';ctx.strokeText(q.name,x,y+r+3);ctx.fillStyle='#FFE9B0';ctx.fillText(q.name,x,y+r+3)}}};
-const tapShop=([x,y])=>{let b=null,m=26;for(const q of shops()){const p=ll([q.lat,q.lon]),d=Math.hypot(p[0]-x,p[1]-y);if(d<m){m=d;b=q}}if(!b)return;const h=holder(b);say(`${b.name||'Зоомагазин'}: ${h?(h.me?'магазин ваш':'держит '+h.dog):'пока ничей'}. Даёт +0,30 косточки в секунду.`)};
+const pins={},shopArt=(q,h)=>{const c=h?colOf(h):{a:'#FF5A4E',f:'#8E1F1A'},k=q.icon+c.a+!!h;return pins[k]??=(()=>{const i=new Image();i.onload=()=>dirty=true;i.src='data:image/svg+xml,'+encodeURIComponent(ART.shop(q.icon,c.a,c.f,!!h));return i})()};
+// little shops: they breathe, a captured one tosses coins
+const drawShops=()=>{if(!ART.shop)return;const s=V.z<13.4?30:V.z<14.4?40:V.z<15.4?54:70,now=calm.matches?0:Date.now()/1000;const list=shops().map(q=>[q,...ll([q.lat,q.lon])]).filter(([,x,y])=>x>-60&&y>-60&&x<W+60&&y<H+80).sort((a,b)=>a[2]-b[2]);
+for(const[q,x,y]of list){const h=holder(q),i=shopArt(q,h),b=1+.035*Math.sin(now*2.6+q.lat*9e3);
+ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+s*.36,s*.42,s*.11,0,0,TAU);ctx.fill();if(i.complete&&i.naturalWidth)ctx.drawImage(i,x-s/2/b,y+s*.4-s*1.1*b,s/b,s*1.1*b);
+if(h&&s>39&&now)for(let k=0;k<2;k++){const t=(now*.55+k*.5+q.lon*777)%1,cx=x+(k?1:-1)*s*.3,cy=y-s*.35-t*s*.55;ctx.globalAlpha=Math.min(1,(1-t)*2.2);ctx.fillStyle='#B57A08';ctx.beginPath();ctx.ellipse(cx,cy+1,s*.075,s*.085,0,0,TAU);ctx.fill();ctx.fillStyle='#FFD452';ctx.beginPath();ctx.ellipse(cx,cy,s*.075*Math.abs(Math.cos(t*7))+1,s*.08,0,0,TAU);ctx.fill();ctx.globalAlpha=1}
+if(V.z>=15.4&&q.name){ctx.font='700 12px Onest,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4;ctx.strokeStyle='#0B1A14';ctx.strokeText(q.name,x,y+s*.44);ctx.fillStyle='#FFE9B0';ctx.fillText(q.name,x,y+s*.44)}}};
+const tapShop=([x,y])=>{let b=null,m=30;for(const q of shops()){const p=ll([q.lat,q.lon]),d=Math.hypot(p[0]-x,p[1]-10-y);if(d<m){m=d;b=q}}if(!b)return;const h=holder(b);say(`${b.name||'Зоомагазин'}: ${h?(h.me?'магазин ваш':'держит '+h.dog):'пока ничей'}. Даёт +0,30 косточки в секунду.`)};
 const draw=()=>{const st=demo||S,players=st?.players||[],me=players.find(p=>p.me),tr=demo?demo.trail:trail;ctx.clearRect(0,0,W,H);
 if(st?.zone){const z=st.zone.map(ll);ctx.beginPath();ctx.rect(0,0,W,H);z.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle='rgba(6,14,10,.58)';ctx.fill('evenodd');line(z,true);ctx.setLineDash([8,8]);ctx.strokeStyle='rgba(243,247,241,.6)';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);for(const q of st.closed){line(q.map(ll),true);ctx.fillStyle='rgba(6,14,10,.72)';ctx.fill();ctx.strokeStyle='rgba(243,247,241,.45)';ctx.setLineDash([4,7]);ctx.stroke();ctx.setLineDash([])}}
 ctx.lineJoin=ctx.lineCap='round';
 for(const p of players)land(ctx,p.loops.map(l=>l.map(px)),colOf(p),p.look?.pattern);
 drawShops();const head=demo?tr.at(-1):pos;
-for(const p of players)if(p.mid&&(!p.me||!head&&p.look?.suit)){const[x,y]=px(p.mid),t=p.dog,o=p.look?.suit?17:0;if(o)dogAt(ctx,x,y-o,24,p);ctx.font='700 13px Onest,system-ui,sans-serif';const w=ctx.measureText(t).width+18;ctx.fillStyle=colOf(p).a;ctx.beginPath();ctx.roundRect(x-w/2,y-13+o,w,26,13);ctx.fill();ctx.fillStyle='#0B1A14';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1+o)}
+for(const p of players)if(p.mid&&(!p.me||!head&&p.look?.suit)){let[x,y]=px(p.mid);if(shops().some(q=>{const b=ll([q.lat,q.lon]);return Math.hypot(b[0]-x,b[1]-y)<48}))y+=p.look?.suit?70:48;const t=p.dog,o=p.look?.suit?17:0;if(o)dogAt(ctx,x,y-o,24,p);ctx.font='700 13px Onest,system-ui,sans-serif';const w=ctx.measureText(t).width+18;ctx.fillStyle=colOf(p).a;ctx.beginPath();ctx.roundRect(x-w/2,y-13+o,w,26,13);ctx.fill();ctx.fillStyle='#0B1A14';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1+o)}
 if(tr.length>1)tail(ctx,tr.map(ll),colOf(me),me?.look?.trail);
 if(head)dogAt(ctx,...ll(head),me?.look?.suit?27:21,me||{})};
-const loop=()=>{if(dirty&&W){dirty=false;tiles();draw()}requestAnimationFrame(loop)};
+let beat=0;const loop=t=>{if(dirty&&W){dirty=false;beat=t;tiles();draw()}else if(W&&!walking&&!calm.matches&&t-beat>90&&!document.querySelector('dialog[open]')&&shops().length){beat=t;draw()}requestAnimationFrame(loop)};
 const zoom=(d,x=W/2,y=H/2)=>{const a=scale(),ax=(x-W/2)/a+V.x,ay=(y-H/2)/a+V.y;V.z=Math.max(12.5,Math.min(18.5,V.z+d));const b=scale();V.x=ax-(x-W/2)/b;V.y=ay-(y-H/2)/b;dirty=true};
 const pts=new Map(),spot=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 let moved=0;cv.onpointerdown=e=>{moved=pts.size?99:0;try{cv.setPointerCapture(e.pointerId)}catch{}pts.set(e.pointerId,spot(e))};
@@ -179,9 +186,9 @@ const n=me.set.size,rate=rateOf(me);$('bones').textContent=((me.bones||0)+rate*(
 $('rate').textContent='+'+rate.toFixed(2).replace('.',',')+' в секунду';$('area').textContent='Ваша земля: '+ha(n*100);
 $('walk').textContent=demo?'Закончить показ':walking?'Закончить прогулку':w.open?'Идём захватывать':'Откроется через '+hms(w.left);$('walk').disabled=!demo&&!walking&&!w.open;$('walk').style.opacity=$('walk').disabled?.55:1;$('demo').hidden=!!demo||walking;$('open').hidden=$('mopen').hidden=!!demo;if($('shop').open)till();
 $('msg').textContent=note||(walking?'Замкните петлю или вернитесь на свою землю.':w.open?'Сделайте круг, и всё внутри станет вашим.':'Земля сейчас заморожена, но косточки за неё капают.');
-if(st.reset){const m=Math.max(0,Math.floor((st.reset-Date.now()-skew)/6e4));$('reset').textContent=`Карта обнулится в воскресенье в 21:00, через ${Math.floor(m/1440)} д ${Math.floor(m/60)%24} ч. Косточки и медали останутся.`}
+if(st.reset){const m=Math.max(0,Math.floor((st.reset-Date.now()-skew)/6e4));$('reset').textContent=`Карта обнулится в воскресенье в 21:00, через ${Math.floor(m/1440)} д ${Math.floor(m/60)%24} ч. Косточки, медали и статуэтки останутся.`}
 $('home').textContent=getHome()?'Дом скрыт. Показывать снова':'Я дома: не записывать рядом'};
-const board=()=>{$('board').innerHTML=(demo||S).players.map(p=>`<div class="pl"><i style="background:${colOf(p).f};border-color:${colOf(p).a}"></i><span>${esc(p.dog)}${p.owner?' и '+esc(p.owner):''}${p.me?' (вы)':''}</span>${ha(p.set.size*100)}</div>`).join('')};
+const board=()=>{$('board').innerHTML=(demo||S).players.map(p=>`<div class="pl"><i style="background:${colOf(p).f};border-color:${colOf(p).a}"></i><span>${esc(p.dog)}${p.owner?' и '+esc(p.owner):''}${p.me?' (вы)':''}${p.found?`<small class="mute" style="display:block;font-weight:400">Статуэток: ${p.found}</small>`:''}</span>${ha(p.set.size*100)}</div>`).join('')};
 $('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);board();size()};
 $('home').onclick=()=>{if(getHome()){localStorage.removeItem(HOME);return say('Точка дома удалена с этого телефона')}
 navigator.geolocation?.getCurrentPosition(g=>{try{localStorage.setItem(HOME,JSON.stringify([g.coords.latitude,g.coords.longitude]));say('Готово: в 150 метрах от дома линия не пишется. Точка хранится только в телефоне.')}catch{say('Телефон не дал сохранить точку')}},()=>say('Телефон не дал узнать место'),{enableHighAccuracy:true,timeout:15000})};
@@ -189,12 +196,12 @@ navigator.geolocation?.getCurrentPosition(g=>{try{localStorage.setItem(HOME,JSON
 const poly=t=>[...t.matchAll(/\(([\d.]+),([\d.]+)\)/g)].map(m=>[+m[2],+m[1]]);
 const why=e=>e?.code==='P0001'?e.message:null;
 const load=async()=>{const r=await sb.rpc('g_state');if(r.error)throw r.error;if(!r.data){S=null;return false}
-const d=r.data;skew=d.now-Date.now();at=Date.now();S={reset:d.reset,name:d.name,zone:poly(d.zone),closed:(d.closed||[]).map(poly),shop:d.shop,owned:d.owned||[],shops:d.shops||[],medals:d.medals||{},players:(d.players||[]).map(prepare)};if(!$('extra').hidden)board();dirty=true;return true};
+const d=r.data;skew=d.now-Date.now();at=Date.now();S={reset:d.reset,name:d.name,zone:poly(d.zone),closed:(d.closed||[]).map(poly),shop:d.shop,owned:d.owned||[],shops:d.shops||[],medals:d.medals||{},finds:d.finds||{},players:(d.players||[]).map(prepare)};if(!$('extra').hidden)board();dirty=true;return true};
 const gate=(t,p,o={})=>{S=null;$('gt').textContent=t;$('gp').textContent=p;$('join').hidden=!o.join;$('login').hidden=!o.login;paint();size()};
-const enter=async()=>{try{if(await load()){paint();size();resume()}else gate('Комната по приглашению','Попросите код у того, кто вас позвал. В пробной комнате пять мест.',{join:1})}
+const enter=async()=>{try{if(await load()){paint();size();resume();if(location.hash==='#polka'){history.replaceState(null,'',location.pathname+location.search);prizes('figs')}}else gate('Комната по приглашению','Попросите код у того, кто вас позвал. В пробной комнате пять мест.',{join:1})}
 catch(e){console.error(e);gate(e?.code==='PGRST202'?'Игра ещё настраивается':'Нет связи',e?.code==='PGRST202'?'База для захвата пока не готова.':'Проверьте интернет и обновите страницу.')}};
 $('join').onsubmit=async e=>{e.preventDefault();const r=await sb.rpc('g_join',{room_code:$('code').value});if(r.error)return $('gp').textContent=why(r.error)||'Нет связи. Попробуйте ещё раз.';enter()};
-let sure=0;$('leave').onclick=async()=>{if(Date.now()-sure>5000){sure=Date.now();return say('Земля и косточки пропадут, покупки и медали останутся. Нажмите ещё раз, чтобы выйти.')}stop();const r=await sb.rpc('g_leave');if(r.error)return say('Нет связи. Попробуйте ещё раз.');note='';enter()};
+let sure=0;$('leave').onclick=async()=>{if(Date.now()-sure>5000){sure=Date.now();return say('Земля и косточки пропадут, покупки, медали и статуэтки останутся. Нажмите ещё раз, чтобы выйти.')}stop();const r=await sb.rpc('g_leave');if(r.error)return say('Нет связи. Попробуйте ещё раз.');note='';enter()};
 /* ---------- walking ---------- */
 const TR='ryadom.trail',keep=()=>{try{trail.length?localStorage.setItem(TR,JSON.stringify(trail)):localStorage.removeItem(TR)}catch{}};
 const resume=()=>{try{const t=JSON.parse(localStorage.getItem(TR)||'[]');if(Array.isArray(t)&&t.length>1&&Date.now()-t.at(-1)[2]<18e4&&win().open){trail=t;note='Прогулка прервалась. Нажмите кнопку, чтобы продолжить.'}else localStorage.removeItem(TR)}catch{}paint();dirty=true};
@@ -202,7 +209,7 @@ const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch
 const stop=(t='')=>{walking=false;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;lock?.release?.();lock=null;trail=[];keep();note=t;paint();dirty=true};
 const send=async()=>{if(sending||trail.length<6)return;const mine=S.players.find(p=>p.me).set;if(!enclosed(trail,mine))return;sending=true;const part=trail.slice(),r=await sb.rpc('g_capture',{path:part.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),Math.round(p[2]+skew)])});
 const text=why(r.error);if(!r.error||text){trail=trail.slice(part.length-1);keep()}
-if(!r.error){const w=r.data.shops||[];note='Петля замкнута: +'+ha(Math.max(0,r.data.gained))+(w.length?`. ${w.join(', ')}: ваш! Награда +${num(w.length*1e4)} косточек.`:'. Идём дальше!');navigator.vibrate?.(200);try{await load()}catch{}}else note=text||'Связи нет, петля сохранена. Отправим, когда появится.';if(r.error&&!text)failed=Date.now();sending=false;paint();dirty=true};
+if(!r.error){const w=r.data.shops||[];note='Петля замкнута: +'+ha(Math.max(0,r.data.gained))+(w.length?`. ${w.join(', ')}: ваш! Награда +${num(w.length*1e4)} косточек.`:'. Идём дальше!');navigator.vibrate?.(200);try{await load()}catch{}if(r.data.find)reveal(r.data.find,true)}else note=text||'Связи нет, петля сохранена. Отправим, когда появится.';if(r.error&&!text)failed=Date.now();sending=false;paint();dirty=true};
 const fix=g=>{const c=g.coords,p=[c.latitude,c.longitude,Date.now()];if(c.accuracy>35){if(!trail.length)say('Ловим спутники. Выйдите на открытое место.');return}
 if(note.startsWith('Ловим'))note='';pos=p;if(follow)center(p);dirty=true;if(!walking)return;
 if(!win().open)return stop('Время захвата вышло. Земля заморожена, косточки капают.');
@@ -244,11 +251,18 @@ if(r.error){console.error(r.error);told=why(r.error)||'Нет связи. Поп
 $('shop').onclose=()=>{pick=null;told='';dirty=true};
 /* ---------- medals ---------- */
 const LV=['','Бронза','Серебро','Золото'],levelOf=h=>h==null?0:h<86400?1:h<259200?2:3,dur=s=>s<3600?'меньше часа':s<172800?Math.ceil(s/3600)+' ч':Math.ceil(s/86400)+' дн.';
-$('mopen').onclick=()=>{if(!S||demo)return;const m=mine(),got=S.shops.map(q=>{let h=S.medals[q.id];if(h!=null&&inShop(m,q))h+=(Date.now()-at)/1000;return{q,h,l:levelOf(h)}}).sort((a,b)=>b.l-a.l||a.q.id-b.q.id);
-$('mdn').textContent=got.filter(g=>g.l).length+' из '+got.length;
-$('medals').innerHTML=ART.medal?got.map(({q,h,l})=>{const w=holder(q);return `<button class="md" data-q="${q.id}">${ART.medal(q.id,q.icon,l)}${esc(q.medal)}<small>${esc(q.name)}</small><small class="${l?'on':''}">${l?LV[l]:w?'Держит '+esc(w.dog):'Ничей'}</small>${l&&l<3?`<small>${w?.me?'':'Верните магазин: '}до ${l===1?'серебра':'золота'} ${dur((l===1?86400:259200)-h)}</small>`:''}</button>`}).join('')||'<p class="mute">Зоомагазины ещё настраиваются.</p>':'';$('med').showModal();$('medals').scrollTop=0};
+let prize='medals';const FG=()=>Object.keys(ART.fig||{});
+const awards=()=>{const m=mine(),got=S.shops.map(q=>{let h=S.medals[q.id];if(h!=null&&inShop(m,q))h+=(Date.now()-at)/1000;return{q,h,l:levelOf(h)}}).sort((a,b)=>b.l-a.l||a.q.id-b.q.id),figs=FG(),n=figs.filter(k=>S.finds[k]).length;
+$('mtabs').innerHTML=[['medals','Медали'],['figs','Статуэтки']].map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===prize}">${v}</button>`).join('');
+if(prize==='figs'){$('mdn').textContent=n+' из '+figs.length;$('medsum').textContent=n?'Попадаются случайно, когда замыкаете петлю. В новых местах шанс выше. Нажмите на находку, чтобы прочитать о породе.':'Где-то в городе спрятаны статуэтки собак. Первая ждёт вас на первой же петле!';
+$('medals').innerHTML=figs.sort((a,b)=>!!S.finds[b]-!!S.finds[a]||ART.fig[a].r-ART.fig[b].r).map(k=>{const f=ART.fig[k],on=S.finds[k];return `<button class="md" data-f="${k}" ${on?'':'disabled'}>${ART.figure(k,!!on)}${on?esc(f.name):'Не найдена'}<small class="${on?'on':''}">${ART.rar[f.r]}</small></button>`}).join('');return}
+$('mdn').textContent=got.filter(g=>g.l).length+' из '+got.length;$('medsum').textContent='Обведите зоомагазин петлёй и получите бронзу и 10 000 косточек. Продержите его сутки, будет серебро, трое суток, будет золото. Дни складываются, медали остаются навсегда.';
+$('medals').innerHTML=ART.medal?got.map(({q,h,l})=>{const w=holder(q);return `<button class="md" data-q="${q.id}">${ART.medal(q.id,q.icon,l)}${esc(q.medal)}<small>${esc(q.name)}</small><small class="${l?'on':''}">${l?LV[l]:w?'Держит '+esc(w.dog):'Ничей'}</small>${l&&l<3?`<small>${w?.me?'':'Верните магазин: '}до ${l===1?'серебра':'золота'} ${dur((l===1?86400:259200)-h)}</small>`:''}</button>`}).join('')||'<p class="mute">Зоомагазины ещё настраиваются.</p>':''};
+const prizes=p=>{if(!S||demo)return;if(p)prize=p;awards();if(!$('med').open)$('med').showModal();$('medals').scrollTop=0};
+const reveal=(k,fresh)=>{const f=ART.fig?.[k];if(!f||!S)return;$('fgbox').innerHTML=ART.figure(k);$('fgbox').className=fresh?'new':'';$('fgr').textContent=(fresh?'Новая находка! ':'')+ART.rar[f.r]+' статуэтка'+(S.finds[k]?', найдена '+new Date(S.finds[k]).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'');$('fgn').textContent=f.name;$('fga').textContent=f.about;$('fgt').textContent=f.tale;$('fgx').textContent=fresh?'Поставить на полку':'Закрыть';if(!$('fig').open)$('fig').showModal();$('fig').scrollTop=0;if(fresh){navigator.vibrate?.([80,60,80,60,220]);note='Найдена статуэтка: '+f.name+'!';paint()}};
+$('fgx').onclick=()=>$('fig').close();$('mopen').onclick=()=>prizes();$('mtabs').onclick=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p)prizes(p)};
 $('mshut').onclick=()=>$('med').close();
-$('medals').onclick=e=>{const q=S?.shops.find(x=>x.id==e.target.closest('.md')?.dataset.q);if(!q)return;$('med').close();follow=false;V.z=Math.max(V.z,16);center([q.lat,q.lon]);tapShop(ll([q.lat,q.lon]))};
+$('medals').onclick=e=>{const k=e.target.closest('[data-f]')?.dataset.f;if(k)return reveal(k,false);const q=S?.shops.find(x=>x.id==e.target.closest('.md')?.dataset.q);if(!q)return;$('med').close();follow=false;V.z=Math.max(V.z,16);center([q.lat,q.lon]);tapShop(ll([q.lat,q.lon]))};
 document.fonts?.ready.then(()=>dirty=true);
 /* ---------- a show without a walk ---------- */
 const P=(x,y)=>[46.4776+y/111200,30.7513+x/76700,0],path=q=>q.slice(1).flatMap((b,i)=>{const a=q[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/7);return Array.from({length:n},(_,k)=>P(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n))});

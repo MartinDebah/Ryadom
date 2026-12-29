@@ -43,7 +43,7 @@ label.f{display:grid;gap:6px;font-weight:600}.two{display:grid;grid-template-col
 </style>
 <main class="wrap">
 <div id="wait" class="card" style="margin-bottom:16px" hidden><div class="pad"><p id="waittext"></p><button id="retry" hidden>Попробовать снова</button></div></div>
-<section id="v-walks" class="stack" hidden><h1>Идём гулять</h1><a href="igra.html" class="card" style="background:#10231B;color:#F3F7F1;text-decoration:none;padding:18px;display:block"><b style="font:700 18px/1.25 Unbounded,system-ui,sans-serif;color:#FFC83D">Игра «Захват»</b><br>Обойдите квартал с собакой, и он ваш. Пробная комната, Приморский район.</a><div id="mywalk" class="stack"></div><div id="walks" class="stack"></div></section>
+<section id="v-walks" class="stack" hidden><h1>Идём гулять</h1><a href="igra.html" class="card" style="background:#10231B;color:#F3F7F1;text-decoration:none;padding:18px;display:block"><b style="font:700 18px/1.25 Unbounded,system-ui,sans-serif;color:#FFC83D">Игра «Захват»</b><br>Обойдите квартал с собакой, и он ваш. Зоомагазины, медали и спрятанные статуэтки собак.</a><div id="mywalk" class="stack"></div><div id="walks" class="stack"></div></section>
 <section id="v-pairs" class="stack" hidden>
 <h1>Кто вам подойдёт</h1>
 <div id="pairs" class="stack"></div>
@@ -57,7 +57,7 @@ label.f{display:grid;gap:6px;font-weight:600}.two{display:grid;grid-template-col
 <h3>Первая встреча</h3><p>Встречайтесь днём в людном месте, а не у дома. Скажите близким, куда идёте. Сначала пройдитесь рядом на поводках и не торопите собак. Если человек или собака вызывают тревогу, просто уйдите.</p>
 <h3>Что нельзя</h3><p>Чужие и неприличные фото, оскорбления, навязчивые сообщения, реклама и обман. На таких людей можно пожаловаться прямо в карточке. Участвовать можно с 18 лет.</p>
 <h3>Что мы храним</h3><p>Анкету, фото, логин, Telegram, заявки, прогулки, блокировки и жалобы. Анкету, фото и общие отметки о прогулках видят другие участники. Telegram и место прогулки видят только друзья. Жалобы читает владелец странички.</p><p>Данные лежат в сервисе Supabase. Владелец странички имеет к ним доступ, чтобы разбирать жалобы. Пароль он не видит.</p>
-<p>В игре «Захват» мы храним вашу землю на карте и косточки, их видят участники комнаты. Сам маршрут прогулки в базе не остаётся. Точка дома хранится только в вашем телефоне.</p><h3>Как удалить</h3><p>«Мы», затем «Удалить анкету»: исчезнут анкета, фото, Telegram, знакомства и прогулки. Логин и отправленные вами жалобы останутся.</p></div></details>
+<p>В игре «Захват» мы храним вашу землю на карте и косточки, их видят участники комнаты. Сколько статуэток вы нашли, видно в анкете. Сам маршрут прогулки в базе не остаётся. Точка дома хранится только в вашем телефоне.</p><h3>Как удалить</h3><p>«Мы», затем «Удалить анкету»: исчезнут анкета, фото, Telegram, знакомства и прогулки. Логин и отправленные вами жалобы останутся.</p></div></details>
 </section>
 </main>
 <nav aria-label="Разделы"><button data-go="walks">Гулять</button><button data-go="pairs">Пары</button><button data-go="friends">Друзья</button><button data-go="me">Мы</button></nav>
@@ -124,7 +124,8 @@ const urlOf=(p,k)=>{const v=st.ph[p.id]?.[k];return v?st.url[p.id+'/'+k+'.jpg']?
 const photo=(p,k)=>{const u=urlOf(p,k);return u?`<button type="button" class="ph" data-big="${esc(u)}" aria-label="Открыть фото: ${esc(p[k])}"><img src="${esc(u)}" alt="${esc(p[k])}" loading="lazy"></button>`:''};
 const avatar=p=>`<div class="av">${photo(p,'dog')||`<div class="ph">${face(p)}</div>`}${photo(p,'owner')}</div>`;
 const hero=p=>{const a=photo(p,'dog'),b=photo(p,'owner');return a||b?`<div class="hero">${a||`<div class="ph" style="background:${BG[p.fur]}">${face(p)}</div>`}${b}</div>`:''};
-const head=(p,extra='',big)=>`<div class="who">${big?'':avatar(p)}<div><h2>${esc(p.dog)} и ${esc(p.owner)}</h2><p class="mute">${esc(p.breed||'Порода не указана')}, ${years(p.age)}${p.area?'. '+esc(p.area):''}</p>${extra}</div></div>`;
+const FIGS=16,shelf=p=>{const n=Math.min(FIGS,st.found?.[p.id]||0);return p.id&&p.id===st.uid?`<p style="margin-top:6px"><a href="igra.html#polka" style="color:inherit;font-weight:600">Статуэтки: ${n} из ${FIGS}</a></p>`:n?`<p class="mute" style="margin-top:4px">Нашли статуэток: ${n} из ${FIGS}</p>`:''};
+const head=(p,extra='',big)=>`<div class="who">${big?'':avatar(p)}<div><h2>${esc(p.dog)} и ${esc(p.owner)}</h2><p class="mute">${esc(p.breed||'Порода не указана')}, ${years(p.age)}${p.area?'. '+esc(p.area):''}</p>${shelf(p)}${extra}</div></div>`;
 const byId=i=>st.people.find(p=>p.id===i),other=q=>q.from_id===st.uid?q.to_id:q.from_id;
 const needMe='<div class="card"><div class="pad"><h2>Сначала ваша анкета</h2><p>По ней подберём, кто вам подойдёт. Соседи увидят вас сразу после сохранения.</p><button class="go" data-go="me">Заполнить</button></div></div>';
 const near=p=>p.area.trim().toLowerCase()===st.me.area.trim().toLowerCase();
@@ -233,6 +234,7 @@ const[p,q,c]=(await Promise.all([sb.from('profiles').select('*').order('created_
 st.tg={};for(const x of c)if(/^[A-Za-z]\w{3,31}$/.test(x.tg))st.tg[x.id]=x.tg;
 const all=p.map(clean).filter(Boolean);st.me=all.find(x=>x.id===st.uid)||null;if(st.me)st.me.tg=st.tg[st.uid]||'';
 st.people=all.filter(x=>x.id!==st.uid);st.reqs=q;st.photosOn=p.some(x=>'dog_photo'in x)||(!p.length&&st.photosOn);st.ph={};for(const x of p)st.ph[x.id]={dog:Number(x.dog_photo)||0,owner:Number(x.owner_photo)||0};await sign();st.ready=true;
+try{const f=await sb.rpc('g_found');st.found=f.error?{}:f.data||{}}catch{st.found={}}
 const ws=await Promise.all(['walks','walk_places','walk_joins'].map(t=>sb.from(t).select('*')));st.walksOff=ws.some(x=>x.error);
 if(!st.walksOff){st.walks=ws[0].data;st.places={};for(const x of ws[1].data)st.places[x.id]=String(x.place);st.joins=ws[2].data}
 const n=q.filter(x=>x.status==='new'&&x.to_id===st.uid&&byId(x.from_id)).length;document.querySelector('nav [data-go=friends]').textContent='Друзья'+(n?' ('+n+')':'');
