@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Захват: игра для собачников</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#10231B;--card:#1B382C;--deep:#0B1A14;--ink:#F3F7F1;--mute:#BFD0C6;--gold:#FFC83D;--go:#FF6B2C;--on:#16211B}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Onest,system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2,p{margin:0}h2{font:700 20px/1.25 Unbounded,system-ui,sans-serif}[hidden]{display:none!important}
+button,.btn{min-height:46px;border:0;border-radius:16px;padding:10px 16px;background:#2C5142;color:var(--ink);font:600 15px/1.2 Onest,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.go{background:var(--go);color:var(--on);font:500 16px/1.2 Unbounded,system-ui,sans-serif;min-height:56px;border-radius:20px;width:100%}
+:focus-visible{outline:3px solid #7CC4FF;outline-offset:2px}.mute{color:var(--mute);font-size:14px}
+#map{position:relative;flex:1;overflow:hidden;background:#17261F;touch-action:none}
+#tiles{position:absolute;inset:0;filter:invert(1) hue-rotate(180deg) saturate(.45) brightness(.8) contrast(.92)}#tiles img{position:absolute;user-select:none;pointer-events:none}
+#c{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.top>*{pointer-events:auto}
+.pill{background:var(--deep);border-radius:23px;min-height:46px;padding:0 16px;display:flex;align-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.pill.on{background:var(--go);color:var(--on)}
+.zoom{position:absolute;right:12px;top:70px;display:grid;gap:8px}.zoom button{width:46px;padding:0;background:var(--deep);font-size:22px}
+.osm{position:absolute;right:0;bottom:0;background:rgba(11,26,20,.85);font-size:12px;padding:3px 8px;border-radius:8px 0 0 0}.osm a{color:var(--ink)}
+#panel{background:var(--card);padding:16px 16px 18px;display:grid;gap:12px;max-height:62%;overflow-y:auto}
+#panel>*{width:100%;max-width:640px;margin-inline:auto}
+.sum{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.sum b{display:block;font:700 28px/1.15 Unbounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}.sum .gold{color:var(--gold)}.sum div+div{text-align:right}.sum div+div b{font-size:19px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+#board{display:grid;gap:6px}.pl{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:9px 12px;font-weight:600}.pl i{flex:none;width:18px;height:18px;border-radius:6px;border:3px solid}.pl span{flex:1;overflow-wrap:anywhere}
+input{width:100%;min-height:52px;border:2px solid #4E7464;border-radius:16px;padding:0 16px;background:var(--bg);color:var(--ink);font:700 18px Onest,system-ui,sans-serif;text-transform:uppercase}
+dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);padding:22px;max-width:min(92vw,460px)}dialog::backdrop{background:rgba(5,12,9,.8)}dialog form{display:grid;gap:12px}
+</style>
+</head>
+<body>
+<div id="map"><div id="tiles"></div><canvas id="c" tabindex="0" role="img" aria-label="Карта захвата"></canvas>
+<div class="top"><a class="pill" href="index.html" style="color:inherit;text-decoration:none">Рядом</a><span class="pill" id="win"></span></div>
+<div class="zoom"><button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="me" aria-label="Показать меня"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
+<div class="osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div></div>
+<section id="panel">
+<div id="game" style="display:grid;gap:12px" hidden>
+<div class="sum"><div><span class="mute">Косточки</span><b class="gold" id="bones">0</b></div><div><b id="rate"></b><span class="mute" id="area"></span></div></div>
+<p id="msg" role="status"></p>
+<button class="go" id="walk"></button>
+<div class="row"><button id="more" aria-expanded="false">Кто в комнате</button><button id="demo">Показать, как играть</button></div>
+<div id="extra" style="display:grid;gap:10px" hidden><div id="board"></div><p class="mute" id="reset"></p><button id="home"></button><button id="leave">Выйти из комнаты</button></div>
+</div>
+<div id="gate" style="display:grid;gap:12px"><h2 id="gt">Загружаем игру…</h2><p id="gp"></p><form id="join" class="row" hidden><input id="code" maxlength="12" autocomplete="off" aria-label="Код комнаты" placeholder="Код комнаты"><button class="go" type="submit">Войти</button></form><a class="btn go" id="login" href="index.html" hidden>Открыть анкету</a><button id="demo2">Показать, как играть</button></div>
+</section>
+<dialog id="rules"><form method="dialog"><h2>Перед прогулкой</h2>
+<p>Идите пешком. За собакой тянется линия. Замкните петлю, и всё внутри станет вашим.</p>
+<p><b>К морю нельзя.</b> Берег и пляжи Одесской области закрыты, поэтому в игре их нет.</p>
+<p><b>Тревога:</b> сразу в укрытие, игра подождёт. Не ходите за петлёй по дорогам, дворам за забором и рядом с военными.</p>
+<p>Держите экран включённым, но смотрите на дорогу и на собаку. Устала собака, значит, хватит.</p>
+<button class="go" value="ok">Понятно, идём</button><button value="no">Не сейчас</button></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JYsGDjfzDcQDbmW7ADsQKg_gunNi7YG'};
+const TILE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),two=n=>String(n).padStart(2,'0');
+// [bright border, dark fill]
+const COL=[['#FF6B2C','#7A2A0A'],['#38B6FF','#0B3E63'],['#C77DFF','#46216B'],['#FFD02E','#6B5200'],['#3BE38B','#0C5434'],['#FF5C9A','#6B1238'],['#5CF0E0','#0B5650'],['#B7E34A','#415610'],['#FF9E9E','#6B2626'],['#A9B4FF','#2B3380']];
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+let sb=null,S=null,at=0,skew=0,trail=[],walking=false,watch=null,lock=null,sending=false,failed=0,follow=true,pos=null,lastFix=0,demo=null,note='';
+/* ---------- grid: the same 10 m cells as in the database ---------- */
+const K=(x,y)=>y*4096+x,cell=(la,lo)=>[Math.floor((lo-30.70)*7670),Math.floor((la-46.42)*11120)];
+const dist=(a,b)=>Math.hypot((a[1]-b[1])*76700,(a[0]-b[0])*111200);
+const length=t=>t.reduce((s,p,i)=>i?s+dist(p,t[i-1]):0,0);
+const cellsOf=t=>{const o=[];let l='';const add=(la,lo)=>{const c=cell(la,lo),k=c+'';if(k!==l){o.push(c);l=k}};t.forEach((p,i)=>{if(!i)return add(p[0],p[1]);const q=t[i-1],m=Math.max(1,Math.ceil(dist(p,q)/5));for(let j=1;j<=m;j++)add(q[0]+(p[0]-q[0])*j/m,q[1]+(p[1]-q[1])*j/m)});return o};
+// Flood from outside; whatever the trail and own land keep dry is captured.
+const enclosed=(t,mine)=>{if(t.length<6||length(t)<100)return null;
+const xs=cellsOf(dist(t[0],t.at(-1))<=25?[...t,t[0]]:t);let x0=1e9,x1=-1,y0=1e9,y1=-1;const box=(x,y)=>{x0=Math.min(x0,x-1);x1=Math.max(x1,x+1);y0=Math.min(y0,y-1);y1=Math.max(y1,y+1)};
+xs.forEach(c=>box(...c));for(const k of mine)box(k%4096,Math.floor(k/4096));
+const w=x1-x0+1,h=y1-y0+1,g=new Uint8Array(w*h);for(const k of mine)g[(Math.floor(k/4096)-y0)*w+k%4096-x0]=2;xs.forEach(([x,y])=>g[(y-y0)*w+x-x0]=1);
+const flood=(s,v)=>{const st=[s];let n=0;while(st.length){const c=st.pop(),x=c%w,y=(c-x)/w;for(const[a,b]of[[x+1,y],[x-1,y],[x,y+1],[x,y-1]])if(a>=0&&a<w&&b>=0&&b<h&&!g[b*w+a]){g[b*w+a]=v;n++;st.push(b*w+a)}}return n};
+g[0]=3;flood(0,3);let n=0;xs.forEach(([x,y])=>n+=flood((y-y0)*w+x-x0,4));if(n<4)return null;
+const out=[];g.forEach((v,i)=>{if(v===1||v===4)out.push(K(i%w+x0,Math.floor(i/w)+y0))});return out};
+/* ---------- smooth outlines ---------- */
+const TAU=Math.PI*2,wx=lo=>(lo+180)/360,wy=la=>{const s=Math.sin(la*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)};
+const outline=set=>{const next=new Map(),add=(a,b)=>{const k=a[0]+','+a[1];(next.get(k)||next.set(k,[]).get(k)).push(b)};
+for(const k of set){const x=k%4096,y=Math.floor(k/4096);if(!set.has(K(x,y-1)))add([x,y],[x+1,y]);if(!set.has(K(x+1,y)))add([x+1,y],[x+1,y+1]);if(!set.has(K(x,y+1)))add([x+1,y+1],[x,y+1]);if(!set.has(K(x-1,y)))add([x,y+1],[x,y])}
+const loops=[];for(const[k,v]of next)while(v.length){let p=k.split(',').map(Number),l=[];for(;;){const q=next.get(p[0]+','+p[1]);if(!q?.length)break;l.push(p);p=q.pop()}
+if(l.length<4)continue;for(let r=0;r<2;r++){const n=l.length;l=l.map((_,i)=>{let a=0,b=0;for(let d=-2;d<=2;d++){const z=l[(i+d+n)%n];a+=z[0];b+=z[1]}return[a/5,b/5]})}
+loops.push(l.map(([x,y])=>[wx(30.70+x/7670),wy(46.42+y/11120)]))}return loops};
+const prepare=p=>{p.set??=new Set((p.runs||[]).flatMap(([y,a,b])=>Array.from({length:b-a+1},(_,i)=>K(a+i,y))));p.loops=outline(p.set);let best=null,n=0;for(const l of p.loops)if(l.length>n){n=l.length;best=l}p.mid=best&&[best.reduce((s,q)=>s+q[0],0)/n,best.reduce((s,q)=>s+q[1],0)/n];return p};
+/* ---------- map ---------- */
+const V={x:wx(30.7475),y:wy(46.4655),z:14.2},cv=$('c'),ctx=cv.getContext('2d'),imgs=new Map();let W=0,H=0,dirty=true;
+const size=()=>{const r=$('map').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);dirty=true};
+const scale=()=>256*2**V.z,px=([x,y])=>[(x-V.x)*scale()+W/2,(y-V.y)*scale()+H/2],ll=p=>px([wx(p[1]),wy(p[0])]);
+const tiles=()=>{const z=Math.max(12,Math.min(18,Math.round(V.z))),n=2**z,s=scale()/n,seen=new Set(),x0=Math.floor(V.x*n-W/2/s),x1=Math.floor(V.x*n+W/2/s),y0=Math.floor(V.y*n-H/2/s),y1=Math.floor(V.y*n+H/2/s);
+for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=z+'/'+x+'/'+y;seen.add(k);let i=imgs.get(k);if(!i){i=new Image();i.alt='';i.src=TILE.replace('{z}',z).replace('{x}',x).replace('{y}',y);i.onerror=()=>i.style.visibility='hidden';imgs.set(k,i);$('tiles').append(i)}
+const l=Math.round((x-V.x*n)*s+W/2),t=Math.round((y-V.y*n)*s+H/2);i.style.cssText+=`;left:${l}px;top:${t}px;width:${Math.ceil(s)+1}px;height:${Math.ceil(s)+1}px`}
+for(const[k,i]of imgs)if(!seen.has(k)){i.remove();imgs.delete(k)}};
+const line=(l,close)=>{ctx.beginPath();l.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(close)ctx.closePath()};
+const FUR=[['#C98B4E','#7A4A24','#FFF4E6'],['#3B3F45','#24272B','#D9A566'],['#B9B4AA','#8E887C','#FFFFFF'],['#F1E6D2','#D8C29C','#FFFFFF'],['#6B432A','#472A19','#D8B08C'],['#E39A54','#C67A35','#FFFFFF']],faces={};
+const face=(fur,ears)=>faces[fur+'-'+ears]??=(()=>{const[f,e,m]=FUR[fur]||FUR[0],i=new Image();i.onload=()=>dirty=true;i.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="8 4 84 84">${ears===1?`<path d="M27 40L24 8Q38 12 47 26ZM73 40L76 8Q62 12 53 26Z" fill="${e}"/>`:''}<path d="M50 20C69 20 77 34 76 50C75 70 64 84 50 84C36 84 25 70 24 50C23 34 31 20 50 20Z" fill="${f}"/><path d="M50 22C54 30 55 42 58 50C68 54 68 78 50 79C32 78 32 54 42 50C45 42 46 30 50 22Z" fill="${m}"/>${ears===1?'':`<path d="M36 22C22 20 13 32 14 50C15 63 24 66 27 56C29 46 30 34 36 22ZM64 22C78 20 87 32 86 50C85 63 76 66 73 56C71 46 70 34 64 22Z" fill="${e}"/>`}<circle cx="37" cy="46" r="4.500"/><circle cx="63" cy="46" r="4.500"/><path d="M43 57Q50 53 57 57Q56 64 50 65Q44 64 43 57Z"/></svg>`);return i})();
+const draw=()=>{const st=demo||S,players=st?.players||[],me=players.find(p=>p.me),tr=demo?demo.trail:trail;ctx.clearRect(0,0,W,H);
+if(st?.zone){const z=st.zone.map(ll);ctx.beginPath();ctx.rect(0,0,W,H);z.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle='rgba(6,14,10,.58)';ctx.fill('evenodd');line(z,true);ctx.setLineDash([8,8]);ctx.strokeStyle='rgba(243,247,241,.6)';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([])}
+ctx.lineJoin=ctx.lineCap='round';
+for(const p of players){const[a,b]=COL[p.color];const ls=p.loops.map(l=>l.map(px));ctx.beginPath();for(const l of ls){l.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.closePath()}
+ctx.globalAlpha=.68;ctx.fillStyle=b;ctx.fill('evenodd');ctx.globalAlpha=1;ctx.shadowColor=a;ctx.shadowBlur=10;ctx.strokeStyle=a;ctx.lineWidth=4;ctx.stroke();ctx.shadowBlur=0}
+for(const p of players)if(p.mid&&!p.me){const[x,y]=px(p.mid),t=p.dog;ctx.font='700 13px Onest,system-ui,sans-serif';const w=ctx.measureText(t).width+18;ctx.fillStyle=COL[p.color][0];ctx.beginPath();ctx.roundRect(x-w/2,y-13,w,26,13);ctx.fill();ctx.fillStyle='#0B1A14';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1)}
+const c=COL[me?.color??0][0],head=demo?tr.at(-1):pos;
+if(tr.length>1){line(tr.map(ll));ctx.shadowColor=c;ctx.shadowBlur=16;ctx.strokeStyle=c;ctx.lineWidth=11;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;ctx.stroke()}
+if(head){const[x,y]=ll(head);ctx.beginPath();ctx.arc(x,y,21,0,TAU);ctx.fillStyle='#F6DFB8';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=c;ctx.stroke();const f=face(me?.fur??2,me?.ears??1);if(f.complete&&f.naturalWidth)ctx.drawImage(f,x-16,y-16,32,32)}};
+const loop=()=>{if(dirty&&W){dirty=false;tiles();draw()}requestAnimationFrame(loop)};
+const zoom=(d,x=W/2,y=H/2)=>{const a=scale(),ax=(x-W/2)/a+V.x,ay=(y-H/2)/a+V.y;V.z=Math.max(12.5,Math.min(18.5,V.z+d));const b=scale();V.x=ax-(x-W/2)/b;V.y=ay-(y-H/2)/b;dirty=true};
+const pts=new Map(),spot=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch{}pts.set(e.pointerId,spot(e))};
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const n=spot(e),pair=()=>{const[a,b]=[...pts.values()];return[Math.hypot(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2,(a[1]+b[1])/2]};
+if(pts.size===2){const p=pair();pts.set(e.pointerId,n);const q=pair();V.x-=(q[1]-p[1])/scale();V.y-=(q[2]-p[2])/scale();if(p[0]>5&&q[0]>5)zoom(Math.log2(q[0]/p[0]),q[1],q[2])}else{pts.set(e.pointerId,n);if(pts.size===1){V.x-=(n[0]-o[0])/scale();V.y-=(n[1]-o[1])/scale()}}follow=false;dirty=true};
+cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-e.deltaY/300,...spot(e))},{passive:false});
+cv.onkeydown=e=>{const d={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-60],ArrowDown:[0,60]}[e.key];if(d){e.preventDefault();V.x+=d[0]/scale();V.y+=d[1]/scale();follow=false;dirty=true}else if(e.key==='+'||e.key==='=')zoom(.5);else if(e.key==='-')zoom(-.5)};
+$('zin').onclick=()=>zoom(.7);$('zout').onclick=()=>zoom(-.7);
+const center=p=>{V.x=wx(p[1]);V.y=wy(p[0]);dirty=true};
+$('me').onclick=()=>{follow=true;if(pos)return center(pos);navigator.geolocation?.getCurrentPosition(g=>{pos=[g.coords.latitude,g.coords.longitude];center(pos)},()=>say('Телефон не дал узнать место'),{enableHighAccuracy:true,timeout:15000})};
+/* ---------- hours of capture, Kyiv time ---------- */
+const WIN=[[36000,43200],[68400,73800]],fmt=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}),FMT=(()=>{try{return fmt('Europe/Kyiv')}catch{return fmt('Europe/Kiev')}})();
+const win=()=>{const[h,m,s]=FMT.format(new Date(Date.now()+skew)).split(':').map(Number),t=h*3600+m*60+s,o=WIN.find(w=>t>=w[0]&&t<w[1]),n=WIN.find(w=>t<w[0]);return{open:!!o,left:o?o[1]-t:(n?n[0]:86400+WIN[0][0])-t}};
+const hms=s=>{const h=Math.floor(s/3600);return(h?h+':'+two(Math.floor(s/60)%60):Math.floor(s/60))+':'+two(s%60)};
+const inZone=(p,z)=>{let r=false;for(let i=0,j=z.length-1;i<z.length;j=i++){const[a,b]=z[i],[c,d]=z[j];if((a>p[0])!==(c>p[0])&&p[1]<(d-b)*(p[0]-a)/(c-a)+b)r=!r}return r};
+/* ---------- panel ---------- */
+const say=t=>{note=t;paint()};
+const HOME='ryadom.home',getHome=()=>{try{return JSON.parse(localStorage.getItem(HOME))}catch{return null}};
+const ha=m=>m<10000?m.toLocaleString('ru-RU')+' м²':(m/10000).toFixed(1).replace('.',',')+' га';
+const paint=()=>{const st=demo||S,me=st?.players.find(p=>p.me),w=win();
+$('win').textContent=demo?'Показ, не игра':(w.open?'Захват ещё ':'Захват через ')+hms(w.left);$('win').className='pill'+(w.open&&!demo?' on':'');
+$('game').hidden=!me;$('gate').hidden=!!me;if(!me)return;
+const n=me.set.size,rate=n*.002;$('bones').textContent=((me.bones||0)+rate*(Date.now()-(demo?demo.at:at))/1000).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
+$('rate').textContent='+'+rate.toFixed(2).replace('.',',')+' в секунду';$('area').textContent='Ваша земля: '+ha(n*100);
+$('walk').textContent=demo?'Закончить показ':walking?'Закончить прогулку':w.open?'Идём захватывать':'Откроется через '+hms(w.left);$('walk').disabled=!demo&&!walking&&!w.open;$('walk').style.opacity=$('walk').disabled?.55:1;$('demo').hidden=!!demo||walking;
+$('msg').textContent=note||(walking?'Замкните петлю или вернитесь на свою землю.':w.open?'Сделайте круг, и всё внутри станет вашим.':'Земля сейчас заморожена, но косточки за неё капают.');
+if(st.reset){const m=Math.max(0,Math.floor((st.reset-Date.now()-skew)/6e4));$('reset').textContent=`Карта обнулится в воскресенье в 21:00, через ${Math.floor(m/1440)} д ${Math.floor(m/60)%24} ч. Косточки останутся.`}
+$('home').textContent=getHome()?'Дом скрыт. Показывать снова':'Я дома: не записывать рядом'};
+const board=()=>{$('board').innerHTML=(demo||S).players.map(p=>`<div class="pl"><i style="background:${COL[p.color][1]};border-color:${COL[p.color][0]}"></i><span>${esc(p.dog)}${p.owner?' и '+esc(p.owner):''}${p.me?' (вы)':''}</span>${ha(p.set.size*100)}</div>`).join('')};
+$('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);board();size()};
+$('home').onclick=()=>{if(getHome()){localStorage.removeItem(HOME);return say('Точка дома удалена с этого телефона')}
+navigator.geolocation?.getCurrentPosition(g=>{try{localStorage.setItem(HOME,JSON.stringify([g.coords.latitude,g.coords.longitude]));say('Готово: в 150 метрах от дома линия не пишется. Точка хранится только в телефоне.')}catch{say('Телефон не дал сохранить точку')}},()=>say('Телефон не дал узнать место'),{enableHighAccuracy:true,timeout:15000})};
+/* ---------- server ---------- */
+const why=e=>e?.code==='P0001'?e.message:null;
+const load=async()=>{const r=await sb.rpc('g_state');if(r.error)throw r.error;if(!r.data){S=null;return false}
+const d=r.data;skew=d.now-Date.now();at=Date.now();S={reset:d.reset,name:d.name,zone:[...d.zone.matchAll(/\(([\d.]+),([\d.]+)\)/g)].map(m=>[+m[2],+m[1]]),players:(d.players||[]).map(prepare)};if(!$('extra').hidden)board();dirty=true;return true};
+const gate=(t,p,o={})=>{S=null;$('gt').textContent=t;$('gp').textContent=p;$('join').hidden=!o.join;$('login').hidden=!o.login;paint();size()};
+const enter=async()=>{try{if(await load()){paint();size();resume()}else gate('Комната по приглашению','Попросите код у того, кто вас позвал. В пробной комнате пять мест.',{join:1})}
+catch(e){console.error(e);gate(e?.code==='PGRST202'?'Игра ещё настраивается':'Нет связи',e?.code==='PGRST202'?'База для захвата пока не готова.':'Проверьте интернет и обновите страницу.')}};
+$('join').onsubmit=async e=>{e.preventDefault();const r=await sb.rpc('g_join',{room_code:$('code').value});if(r.error)return $('gp').textContent=why(r.error)||'Нет связи. Попробуйте ещё раз.';enter()};
+let sure=0;$('leave').onclick=async()=>{if(Date.now()-sure>5000){sure=Date.now();return say('Земля и косточки пропадут. Нажмите ещё раз, чтобы выйти.')}stop();const r=await sb.rpc('g_leave');if(r.error)return say('Нет связи. Попробуйте ещё раз.');note='';enter()};
+/* ---------- walking ---------- */
+const TR='ryadom.trail',keep=()=>{try{trail.length?localStorage.setItem(TR,JSON.stringify(trail)):localStorage.removeItem(TR)}catch{}};
+const resume=()=>{try{const t=JSON.parse(localStorage.getItem(TR)||'[]');if(Array.isArray(t)&&t.length>1&&Date.now()-t.at(-1)[2]<18e4&&win().open){trail=t;note='Прогулка прервалась. Нажмите кнопку, чтобы продолжить.'}else localStorage.removeItem(TR)}catch{}paint();dirty=true};
+const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
+const stop=(t='')=>{walking=false;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;lock?.release?.();lock=null;trail=[];keep();note=t;paint();dirty=true};
+const send=async()=>{if(sending||trail.length<6)return;const mine=S.players.find(p=>p.me).set;if(!enclosed(trail,mine))return;sending=true;const part=trail.slice(),r=await sb.rpc('g_capture',{path:part.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),Math.round(p[2]+skew)])});
+const text=why(r.error);if(!r.error||text){trail=trail.slice(part.length-1);keep()}
+if(!r.error){note='Петля замкнута: +'+ha(Math.max(0,r.data.gained))+'. Идём дальше!';navigator.vibrate?.(200);try{await load()}catch{}}else note=text||'Связи нет, петля сохранена. Отправим, когда появится.';if(r.error&&!text)failed=Date.now();sending=false;paint();dirty=true};
+const fix=g=>{const c=g.coords,p=[c.latitude,c.longitude,Date.now()];if(c.accuracy>35){if(!trail.length)say('Ловим спутники. Выйдите на открытое место.');return}
+if(note.startsWith('Ловим'))note='';pos=p;if(follow)center(p);dirty=true;if(!walking)return;
+if(!win().open)return stop('Время захвата вышло. Земля заморожена, косточки капают.');
+const h=getHome();if(h&&dist(h,p)<150){if(trail.length){trail=[];keep()}return say('Рядом с домом линия не пишется.')}
+if(!inZone(p,S.zone)){if(trail.length){trail=[];keep()}return say('Вы за границей игры. Вернитесь внутрь пунктира.')}
+const l=trail.at(-1);if(l){const d=dist(l,p),s=(p[2]-l[2])/1000;if(d<4)return;if(d>110||(d>28&&d>s*5.5)){trail=[p];keep();return say('Сигнал прыгнул, линия началась заново.')}}
+if(/домом|границей|прыгнул/.test(note)&&trail.length>3)note='';trail.push(p);if(trail.length>2900)trail.shift();keep();paint();if(Date.now()-failed>15000)send()};
+const begin=()=>{if(!navigator.geolocation)return say('В этом браузере нет определения места');walking=true;follow=true;note='Ловим спутники…';V.z=Math.max(V.z,16);awake();
+watch=navigator.geolocation.watchPosition(fix,e=>{if(e.code===1)stop('Разрешите доступ к месту в настройках браузера и попробуйте снова.');else say('Ловим спутники. Выйдите на открытое место.')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});paint();dirty=true};
+$('walk').onclick=()=>{if(demo)return endDemo();if(walking)return stop('Прогулка закончена. Незамкнутая линия не считается.');
+let day='';try{day=localStorage.getItem('ryadom.rules')}catch{}if(day===new Date().toDateString())return begin();$('rules').returnValue='';$('rules').showModal()};
+$('rules').onclose=()=>{if($('rules').returnValue!=='ok')return;try{localStorage.setItem('ryadom.rules',new Date().toDateString())}catch{}begin()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(walking){awake();if(trail.length&&Date.now()-trail.at(-1)[2]>9e4)say('Пока экран был выключен, линия не писалась.')}if(S)load().then(paint).catch(()=>{})});
+/* ---------- a show without a walk ---------- */
+const P=(x,y)=>[46.4640+y/111200,30.7490+x/76700,0],path=q=>q.slice(1).flatMap((b,i)=>{const a=q[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/7);return Array.from({length:n},(_,k)=>P(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n))});
+const LOOPS=[path([[0,0],[60,90],[40,210],[170,260],[270,200],[250,60],[140,-20],[8,0]]),path([[230,215],[290,330],[430,340],[500,230],[430,110],[320,90],[245,120]])];
+const take=(m,got)=>{for(const p of demo.players)if(p!==m)got.forEach(k=>p.set.delete(k));got.forEach(k=>m.set.add(k));demo.players.forEach(prepare)};
+const play=()=>{const busya=path([[330,60],[340,250],[420,310],[560,280],[590,120],[480,20],[338,60]]);
+demo={at:Date.now(),trail:[],i:0,l:0,players:[{me:1,dog:S?.players.find(p=>p.me)?.dog||'Грей',owner:'',color:0,fur:2,ears:1,bones:0,set:new Set()},{dog:'Буся',owner:'',color:1,set:new Set(enclosed(busya,new Set()))}].map(prepare)};
+follow=false;center(P(290,150));V.z=W<700?15.6:16.4;note='За собакой тянется линия, как в «змейке».';paint();size();
+const finish=()=>{const m=demo.players[0],got=enclosed(demo.trail,m.set);demo.trail=demo.trail.slice(-1);if(got)take(m,got)};
+if(calm.matches){for(const l of LOOPS){demo.trail=l.slice();finish()}note='Две петли замкнуты, кусок земли Буси теперь ваш.';paint();dirty=true;return}
+const d=demo;d.timer=setInterval(()=>{const l=LOOPS[d.l];if(!l){clearInterval(d.timer);return}d.trail.push(l[d.i++]);if(d.i>=l.length){finish();d.i=0;d.l++;note=d.l===1?'Петля замкнута! Теперь выходим со своей земли к Бусе…':'Вернулись на свою землю, и кусок Буси теперь ваш.'}paint();dirty=true},55)};
+const endDemo=()=>{clearInterval(demo.timer);demo=null;note='';paint();size()};
+$('demo').onclick=$('demo2').onclick=play;
+/* ---------- start ---------- */
+addEventListener('resize',size);new ResizeObserver(size).observe($('map'));size();loop();paint();
+setInterval(()=>{paint();if(walking&&!win().open)stop('Время захвата вышло. Земля заморожена, косточки капают.')},1000);
+setInterval(()=>{if(S&&!document.hidden&&!sending)load().then(paint).catch(()=>{})},20000);
+(async()=>{if(!window.supabase)return gate('Нет связи','Проверьте интернет и обновите страницу.');
+try{sb=window.supabase.createClient(CFG.url,CFG.key);const g=await sb.auth.getSession();if(!g.data?.session)return gate('Нужна анкета','Войдите в «Рядом» или заполните анкету, потом вернитесь сюда.',{login:1});await enter()}catch(e){console.error(e);gate('Нет связи','Проверьте интернет и обновите страницу.')}})();
+}
+</script>
+</body>
+</html>
