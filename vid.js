@@ -110,5 +110,7 @@ ${on(10)?`<g transform="translate(296 226) scale(.72)"><path d="M-26 22H26L30 34
 ${on(7)?pup(238,268,.6,'pup2'):''}${pup(158,284,1.05,'pup1')}
 <g transform="translate(62 290)">${full?`<g fill="#B5672F" ${ln.replace('3"','2"')}><circle cx="-14" cy="-13" r="8"/><circle cx="12" cy="-14" r="8"/><circle cx="-1" cy="-20" r="9"/><circle cx="-20" cy="-7" r="6"/><circle cx="20" cy="-7" r="6"/></g>`:'<ellipse cx="0" cy="-5" rx="26" ry="6" fill="#5E1F16"/>'}<path d="M-30-6H30L38 18Q0 28-38 18Z" fill="#E0484F" ${ln}/><path d="M-8 4H8a4 4 0 1 1 4 4a4 4 0 1 1-4 4H-8a4 4 0 1 1-4-4a4 4 0 1 1 4-4Z" fill="#FFF8EA"/></g>
 ${on(2)?`<g transform="translate(116 308)"><circle r="13" fill="#B7E34A" ${ln}/><path d="M-9-9Q0 0-9 9M9-9Q0 0 9 9" stroke="#fff" stroke-width="3" fill="none"/></g>`:''}</svg>`};
-window.ART={kennel,perk:PERK,fig:FIG,figure,rar:RAR,medal,shop,dog,suit:SUIT,color:COLOR,pattern:PATTERN,trail:TRAIL};
+// Голова для бегов: без груди и ошейника, отдельной картинкой.
+const head=id=>{const s=figure(id,true,true),i=s.indexOf('<g transform'),j=s.search(/<path d="M(30 91|28 90)/),t=s.lastIndexOf('<path');return `<svg xmlns="http://www.w3.org/2000/svg" width="270" height="240" viewBox="-4 -8 108 96">${s.slice(i,j)}${s.slice(t)}</svg>`};
+window.ART={kennel,head,perk:PERK,fig:FIG,figure,rar:RAR,medal,shop,dog,suit:SUIT,color:COLOR,pattern:PATTERN,trail:TRAIL};
 }
