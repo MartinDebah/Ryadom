@@ -65,7 +65,7 @@ dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);paddi
 <p><b>Телефон можно убрать.</b> Доставайте его на каждом повороте и ждите пару секунд, пока появится точка. Между точками игра проведёт прямую. С включённым экраном линия точнее.</p><p>Смотрите на дорогу и на собаку. Устала собака, значит, хватит.</p>
 <button class="go" value="ok">Понятно, идём</button><button value="no">Не сейчас</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="vid.js?v=4"></script>
+<script src="vid.js?v=5"></script>
 <script>
 {
 const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JYsGDjfzDcQDbmW7ADsQKg_gunNi7YG'};
@@ -138,13 +138,15 @@ if(!t){path();c.shadowColor=col.a;c.shadowBlur=16;c.strokeStyle=col.a;c.lineWidt
 path();c.globalAlpha=t.line||.3;c.strokeStyle=col.a;c.lineWidth=t.line?5:20;c.stroke();c.globalAlpha=1;
 let left=t.step/2,n=0;for(let i=1;i<l.length;i++){const[a,b]=l[i-1],[x,y]=l[i],d=Math.hypot(x-a,y-b),g=Math.atan2(y-b,x-a);let s=left;while(s<=d){c.save();c.translate(a+(x-a)*s/d,b+(y-b)*s/d);t.at(c,g,n++,col.a);c.restore();s+=t.step}left=s-d}};
 // a dog in a round frame; a costume may stick out of the top
-const dogAt=(c,x,y,r,p)=>{const col=colOf(p),f=face(p),k=r*2.5;c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=p.look?.suit?col.f:'#F6DFB8';c.fill();c.lineWidth=4;c.strokeStyle=paintOf(c,col,x,y-r,x,y+r);c.stroke();
+const dogAt=(c,x,y,r,p)=>{const col=colOf(p),f=face(p),k=r*2.5;c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=p.look?.suit?col.f:'#F6DFB8';c.fill();c.lineWidth=Math.min(4,r*.19);c.strokeStyle=paintOf(c,col,x,y-r,x,y+r);c.stroke();
 if(f?.complete&&f.naturalWidth){c.save();c.beginPath();c.moveTo(x-r*2,y-r*2);c.lineTo(x+r*2,y-r*2);c.lineTo(x+r*2,y);c.lineTo(x+r,y);c.arc(x,y,r-1,0,Math.PI);c.lineTo(x-r*2,y);c.closePath();c.clip();if(p.look?.suit)c.drawImage(f,x-k/2,y-k*.56,k,k);else c.drawImage(f,x-r*1.1,y-r*1.15,r*2.2,r*2.2);c.restore()}};
 /* ---------- pet shops ---------- */
 const PET=.3,inShop=(p,q)=>p.set.has(K(...cell(q.lat,q.lon))),shops=()=>(demo||S)?.shops||[],holder=q=>(demo||S).players.find(p=>inShop(p,q)),rateOf=p=>p.set.size*.002+shops().filter(q=>inShop(p,q)).length*PET;
 const pins={},shopArt=(q,h)=>{const c=h?colOf(h):{a:'#FF5A4E',f:'#8E1F1A'},k=q.icon+c.a+!!h;return pins[k]??=(()=>{const i=new Image();i.onload=()=>dirty=true;i.src='data:image/svg+xml,'+encodeURIComponent(ART.shop(q.icon,c.a,c.f,!!h));return i})()};
 // little shops: they breathe, a captured one tosses coins
-const drawShops=()=>{if(!ART.shop)return;const s=V.z<13.4?22:V.z<14.4?34:V.z<15.4?54:70,now=calm.matches?0:Date.now()/1000;const list=shops().map(q=>[q,...ll([q.lat,q.lon])]).filter(([,x,y])=>x>-60&&y>-60&&x<W+60&&y<H+80).sort((a,b)=>a[2]-b[2]);
+// icons grow with the map: tiny over the whole city, full size on your street
+const sizeAt=(a,b)=>a+(b-a)*Math.max(0,Math.min(1,(V.z-13)/3.4))**1.15;
+const drawShops=()=>{if(!ART.shop)return;const s=sizeAt(14,64),now=calm.matches?0:Date.now()/1000;const list=shops().map(q=>[q,...ll([q.lat,q.lon])]).filter(([,x,y])=>x>-60&&y>-60&&x<W+60&&y<H+80).sort((a,b)=>a[2]-b[2]);
 for(const[q,x,y]of list){const h=holder(q),i=shopArt(q,h),b=1+.035*Math.sin(now*2.6+q.lat*9e3);
 ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+s*.36,s*.42,s*.11,0,0,TAU);ctx.fill();if(i.complete&&i.naturalWidth)ctx.drawImage(i,x-s/2/b,y+s*.4-s*1.1*b,s/b,s*1.1*b);
 if(h&&s>39&&now)for(let k=0;k<2;k++){const t=(now*.55+k*.5+q.lon*777)%1,cx=x+(k?1:-1)*s*.3,cy=y-s*.35-t*s*.55;ctx.globalAlpha=Math.min(1,(1-t)*2.2);ctx.fillStyle='#B57A08';ctx.beginPath();ctx.ellipse(cx,cy+1,s*.075,s*.085,0,0,TAU);ctx.fill();ctx.fillStyle='#FFD452';ctx.beginPath();ctx.ellipse(cx,cy,s*.075*Math.abs(Math.cos(t*7))+1,s*.08,0,0,TAU);ctx.fill();ctx.globalAlpha=1}
@@ -155,9 +157,10 @@ if(st?.zone){const z=st.zone.map(ll);ctx.beginPath();ctx.rect(0,0,W,H);z.forEach
 ctx.lineJoin=ctx.lineCap='round';
 for(const p of players)land(ctx,p.loops.map(l=>l.map(px)),colOf(p),p.look?.pattern);
 drawShops();const head=demo?tr.at(-1):pos;
-for(const p of players)if(p.mid&&(!p.me||!head&&p.look?.suit)){let[x,y]=px(p.mid);if(shops().some(q=>{const b=ll([q.lat,q.lon]);return Math.hypot(b[0]-x,b[1]-y)<48}))y+=p.look?.suit?70:48;const t=p.dog,o=p.look?.suit?17:0;if(o)dogAt(ctx,x,y-o,24,p);ctx.font='700 13px Onest,system-ui,sans-serif';const w=ctx.measureText(t).width+18;ctx.fillStyle=colOf(p).a;ctx.beginPath();ctx.roundRect(x-w/2,y-13+o,w,26,13);ctx.fill();ctx.fillStyle='#0B1A14';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1+o)}
+const big=sizeAt(.5,1);
+for(const p of players)if(p.mid&&(!p.me||!head&&p.look?.suit)){let[x,y]=px(p.mid);const suit=p.look?.suit,near=sizeAt(14,64)*.7;if(shops().some(q=>{const b=ll([q.lat,q.lon]);return Math.hypot(b[0]-x,b[1]-y)<near}))y+=near+(suit?22*big:0);const t=p.dog,o=suit?17*big:0,f=Math.max(10,13*big),h=f*2;if(o)dogAt(ctx,x,y-o,24*big,p);ctx.font=`700 ${f}px Onest,system-ui,sans-serif`;const w=ctx.measureText(t).width+f*1.4;ctx.fillStyle=colOf(p).a;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2+o,w,h,h/2);ctx.fill();ctx.fillStyle='#0B1A14';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1+o)}
 if(tr.length>1)tail(ctx,tr.map(ll),colOf(me),me?.look?.trail);
-if(head)dogAt(ctx,...ll(head),me?.look?.suit?27:21,me||{})};
+if(head)dogAt(ctx,...ll(head),(me?.look?.suit?27:21)*Math.max(.6,big),me||{})};
 let beat=0;const loop=t=>{if(dirty&&W){dirty=false;beat=t;tiles();draw()}else if(W&&!walking&&!calm.matches&&t-beat>90&&!document.querySelector('dialog[open]')&&shops().length){beat=t;draw()}requestAnimationFrame(loop)};
 const zoom=(d,x=W/2,y=H/2)=>{const a=scale(),ax=(x-W/2)/a+V.x,ay=(y-H/2)/a+V.y;V.z=Math.max(12.5,Math.min(18.5,V.z+d));const b=scale();V.x=ax-(x-W/2)/b;V.y=ay-(y-H/2)/b;dirty=true};
 const pts=new Map(),spot=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};

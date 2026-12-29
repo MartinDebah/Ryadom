@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Питомник: Рядом</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#10231B;--card:#1B382C;--soft:#2C5142;--ink:#F3F7F1;--mute:#BFD0C6;--gold:#FFC83D;--go:#FF6B2C;--on:#16211B}
+*{box-sizing:border-box;min-width:0}html{background:var(--bg)}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.4 Onest,system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2,p{margin:0}h1,h2{font:700 20px/1.2 Unbounded,system-ui,sans-serif}[hidden]{display:none!important}.mute{color:var(--mute);font-size:15px}
+button,.btn{min-height:48px;border:0;border-radius:16px;padding:10px 16px;background:var(--soft);color:var(--ink);font:600 16px/1.2 Onest,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.go{background:var(--go);color:var(--on);min-height:60px;border-radius:20px;font:500 17px/1.2 Unbounded,system-ui,sans-serif;width:100%}button:disabled{background:var(--soft);color:var(--mute);cursor:default}:focus-visible{outline:3px solid #7CC4FF;outline-offset:2px}
+#yard{position:relative;flex:1;min-height:300px;max-height:62dvh;overflow:hidden;background:#6BBF5F}#yard>svg{position:absolute;inset:0;width:100%;height:100%}
+#tap{position:absolute;inset:30% 12% 0;min-height:0;background:none;border-radius:40px;z-index:1}
+.top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;z-index:2}.pill{min-height:46px;border-radius:23px;padding:0 16px;background:#0B1A14;color:var(--ink);display:flex;align-items:center;font-weight:700;font-size:15px;text-decoration:none}.pill.gold{color:var(--gold);font-variant-numeric:tabular-nums}
+.pup1,.pup2{transform-box:fill-box;transform-origin:50% 100%;animation:br 2.6s ease-in-out infinite}.pup2{animation-duration:2.1s;animation-delay:-.7s}@keyframes br{50%{transform:scale(1.015,.975)}}
+.hop .pup1{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes hop{40%{transform:translateY(-16px) rotate(-5deg)}70%{transform:translateY(0) scale(1.05,.93)}}
+.fly{position:absolute;z-index:2;pointer-events:none;font:700 22px Unbounded,system-ui,sans-serif;color:#FFD452;text-shadow:0 2px 0 #16211B,0 0 6px #16211B;animation:fly 1.1s ease-out forwards}.fly svg{width:30px;height:30px;display:block}@keyframes fly{to{transform:translate(var(--dx,0),-120px) scale(1.2);opacity:0}}
+#panel{background:var(--card);padding:16px 16px 20px;display:grid;gap:12px}#panel>*{width:100%;max-width:620px;margin-inline:auto}
+.lv{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.bar{height:12px;border-radius:6px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:6px;transition:width .6s}
+dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);padding:18px;width:min(94vw,520px);max-height:90dvh;overflow-y:auto}dialog::backdrop{background:rgba(5,12,9,.8)}
+#kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.kd{display:grid;gap:4px;justify-items:center;align-content:start;padding:10px 4px;background:var(--bg);border:3px solid transparent;border-radius:18px;font-size:13px;line-height:1.25;hyphens:auto}.kd[aria-pressed=true]{border-color:var(--gold)}.kd svg{width:78px;height:auto}.kd:disabled{background:var(--bg)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="yard"><div id="pic" style="position:absolute;inset:0"></div><div class="top"><a class="pill" href="index.html">Рядом</a><span class="pill gold" id="purse" hidden></span></div><button id="tap" aria-label="Погладить собаку" hidden></button></div>
+<section id="panel">
+<div id="home" style="display:grid;gap:12px" hidden><div class="lv"><h1 id="name"></h1><b id="lvl"></b></div><div class="bar" aria-hidden="true"><i id="fill"></i></div><button class="go" id="take"></button><button id="up"></button><p class="mute" id="msg" role="status"></p><button id="swap">Сменить породу</button></div>
+<div id="gate" style="display:grid;gap:12px"><h1 id="gt">Открываем калитку…</h1><p id="gp"></p><a class="btn go" id="ga" href="index.html" hidden>Открыть анкету</a><button class="go" id="gb" hidden>Выбрать породу</button></div>
+</section>
+<dialog id="pick" aria-labelledby="pt"><h2 id="pt">Кто будет жить у вас?</h2><p class="mute" style="margin-top:6px">Породу можно сменить когда угодно, уровень останется. Редкие открываются, когда найдёте их статуэтку в «Захвате».</p><div id="kinds"></div><button class="go" id="ok" disabled>Выберите породу</button><button id="no" style="width:100%;margin-top:8px">Закрыть</button></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vid.js?v=5"></script>
+<script>
+{
+const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JYsGDjfzDcQDbmW7ADsQKg_gunNi7YG'};
+const $=i=>document.getElementById(i),ART=window.ART||{},H4=14400,num=n=>Math.floor(n).toLocaleString('ru-RU'),two=n=>String(n).padStart(2,'0');
+let sb=null,K=null,at=0,busy=false,told='',choice=null,shown='';
+const left=()=>K?.breed?Math.max(0,K.wait-(Date.now()-at)/1000):0;
+const hms=s=>{s=Math.ceil(s);return Math.floor(s/3600)+':'+two(Math.floor(s/60)%60)+':'+two(s%60)};
+const word=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'вкусняшку':a>1&&a<5&&(b<12||b>14)?'вкусняшки':'вкусняшек'};
+const why=e=>e?.code==='P0001'?e.message:'Нет связи. Попробуйте ещё раз.';
+const scene=()=>{const h=new Date().getHours(),n=h<6||h>=20,full=!K?.breed||!left(),k=[K?.breed,K?.level,n,full].join();if(k===shown||!ART.kennel)return;shown=k;$('pic').innerHTML=ART.kennel(K?.breed||'corgi',K?.level||1,n,full).replace('<svg ','<svg style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true" ')};
+const paint=()=>{scene();const on=!!K?.breed;$('home').hidden=$('purse').hidden=$('tap').hidden=!on;$('gate').hidden=on;if(!on)return;
+const s=left(),need=K.cost-K.treats;$('name').textContent=ART.fig?.[K.breed]?.name||'Питомник';$('lvl').textContent='Уровень '+K.level;$('purse').textContent='Вкусняшки: '+num(K.treats);
+$('fill').style.width=(100-s/H4*100)+'%';$('take').disabled=busy||s>0;$('take').textContent=s>0?'Миска через '+hms(s):`Собрать ${num(K.give)} ${word(K.give)}`;
+$('up').hidden=!K.cost;$('up').disabled=busy||need>0;$('up').textContent=need>0?`Уровень ${K.level+1}: не хватает ${num(need)}`:`Улучшить до ${K.level+1} уровня за ${num(K.cost)}`;
+$('up').style.cssText=need>0?'':'background:var(--gold);color:var(--on)';
+$('msg').textContent=told||(K.cost?`Дальше откроется: ${ART.perk?.[K.level+1]||'новый уровень'}. Миска будет давать на 50 больше.`:'Лучший питомник в городе! Новые уровни появятся позже.')};
+const load=async()=>{const r=await sb.rpc('k_state');if(r.error)throw r.error;K=r.data;at=Date.now();return K};
+const gate=(t,p,o={})=>{$('gt').textContent=t;$('gp').textContent=p;$('ga').hidden=!o.login;$('gb').hidden=!o.pick;paint()};
+const fly=(html,dx=0,x=50)=>{const d=document.createElement('div');d.className='fly';d.innerHTML=html;d.style.cssText=`left:${x}%;top:52%;--dx:${dx}px`;$('yard').append(d);setTimeout(()=>d.remove(),1200)};
+const hop=()=>{$('yard').classList.remove('hop');void $('yard').offsetWidth;$('yard').classList.add('hop')};
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 21C-4 10 4 1 12 7C20 1 28 10 12 21Z" fill="#FF5C7A" stroke="#16211B" stroke-width="1.500"/></svg>';
+const run=async(f,done)=>{if(busy)return;busy=true;told='';paint();let r;try{r=await f();if(!r.error)await load()}catch(e){r={error:e}}busy=false;if(r.error){console.error(r.error);told=why(r.error);try{await load()}catch{}}else done(r.data);paint()};
+$('take').onclick=()=>run(()=>sb.rpc('k_collect'),n=>{told='Спасибо! Миска наполнится через 4 часа.';hop();for(let i=0;i<5;i++)setTimeout(()=>fly(i?HEART:'+'+n,(i-2)*34,34+i*7),i*90);navigator.vibrate?.(80)});
+$('up').onclick=()=>run(()=>sb.rpc('k_up'),n=>{told=`Уровень ${n}! Во дворе появилось: ${ART.perk?.[n]||'кое-что новое'}.`;hop();for(let i=0;i<9;i++)setTimeout(()=>fly('★',(i-4)*30,30+i*5),i*60);navigator.vibrate?.([80,60,160])});
+$('tap').onclick=()=>{hop();fly(HEART,Math.random()*80-40,44+Math.random()*12)};
+const kinds=()=>{const f=ART.fig||{};$('kinds').innerHTML=Object.keys(f).sort((a,b)=>K.open.includes(b)-K.open.includes(a)).map(k=>{const on=K.open.includes(k);return `<button class="kd" data-k="${k}" aria-pressed="${k===choice}" ${on?'':'disabled'}>${ART.figure(k,on)}${on?f[k].name:'Нужна статуэтка'}</button>`}).join('');$('ok').disabled=!choice;$('ok').textContent=choice?'Берём: '+f[choice].name:'Выберите породу'};
+const open=()=>{choice=K.breed||null;kinds();$('pick').showModal()};
+$('gb').onclick=$('swap').onclick=open;$('no').onclick=()=>$('pick').close();
+$('kinds').onclick=e=>{const k=e.target.closest('.kd')?.dataset.k;if(!k)return;choice=k;document.querySelectorAll('.kd').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('ok').disabled=false;$('ok').textContent='Берём: '+ART.fig[k].name};
+$('ok').onclick=()=>{const k=choice,first=!K.breed;$('pick').close();if(k===K.breed)return;run(()=>sb.rpc('k_pick',{kind:k}),()=>{told=first?'Добро пожаловать домой! Первая миска уже полная.':'Новый жилец доволен.';hop()})};
+setInterval(()=>{if(K?.breed)paint()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&K&&!busy)load().then(paint).catch(()=>{})});
+scene();
+(async()=>{try{if(!window.supabase)throw 0;sb=window.supabase.createClient(CFG.url,CFG.key);const g=await sb.auth.getSession(),login=()=>gate('Нужна анкета','Заполните анкету или войдите, и питомник будет вашим.',{login:1});if(!g.data?.session)return login();
+if(!await load())return login();if(!K.breed)gate('Ваш питомник','Выберите породу и заглядывайте раз в 4 часа: миска наполнится вкусняшками. За них питомник растёт, и во дворе появляется что-то новое.',{pick:1});else paint()}
+catch(e){console.error(e);gate(e?.code==='PGRST202'?'Питомник ещё строится':'Нет связи',e?.code==='PGRST202'?'База пока не готова, загляните позже.':'Проверьте интернет и обновите страницу.')}})();
+}
+</script>
+</body>
+</html>
