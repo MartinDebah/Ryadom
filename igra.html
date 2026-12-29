@@ -65,7 +65,7 @@ dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);paddi
 <p><b>Телефон можно убрать.</b> Доставайте его на каждом повороте и ждите пару секунд, пока появится точка. Между точками игра проведёт прямую. С включённым экраном линия точнее.</p><p>Смотрите на дорогу и на собаку. Устала собака, значит, хватит.</p>
 <button class="go" value="ok">Понятно, идём</button><button value="no">Не сейчас</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="vid.js?v=6"></script>
+<script src="vid.js?v=8"></script>
 <script>
 {
 const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JYsGDjfzDcQDbmW7ADsQKg_gunNi7YG'};
@@ -125,7 +125,7 @@ for(const[k,i]of imgs)if(!seen.has(k)){i.remove();imgs.delete(k)}};
 const line=(l,close)=>{ctx.beginPath();l.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(close)ctx.closePath()};
 /* ---------- looks: everything drawn lives in vid.js ---------- */
 const ART={suit:{},color:{},pattern:{},trail:{},...window.ART},faces={},tilesP={};
-const face=p=>{const k=[p.fur??2,p.ears??1,p.look?.suit||''].join();if(!ART.dog)return null;return faces[k]??=(()=>{const i=new Image();i.onload=()=>{dirty=true;if($('shop').open)fitting()};i.src='data:image/svg+xml,'+encodeURIComponent(ART.dog(p.fur??2,p.ears??1,p.look?.suit));return i})()};
+const face=p=>{const k=[p.pet||'',p.look?.suit||''].join();if(!ART.pet)return null;return faces[k]??=(()=>{const i=new Image();i.onload=()=>{dirty=true;if($('shop').open)fitting()};i.src='data:image/svg+xml,'+encodeURIComponent(ART.pet(p.pet,p.look?.suit));return i})()};
 const colOf=p=>{const c=ART.color[p?.look?.color];if(c)return c;const[a,f]=COL[p?.color??0];return{a,b:a,f}};
 const paintOf=(c,col,x0,y0,x1,y1)=>{if(col.a===col.b)return col.a;const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,col.a);g.addColorStop(1,col.b);return g};
 const patternOf=(c,id,col,x,y)=>{const k=id+col;tilesP[k]??=(()=>{const t=document.createElement('canvas');t.width=t.height=96;const q=t.getContext('2d');q.scale(2,2);q.fillStyle=q.strokeStyle=col;ART.pattern[id].draw(q);return t})();const f=c.createPattern(tilesP[k],'repeat');f.setTransform(new DOMMatrix([.5,0,0,.5,x,y]));return f};
@@ -252,7 +252,7 @@ land(c,[blob(w*.27,94,w*.2,64)],col,p.look.pattern);const l=[];for(let i=0;i<=40
 const stock=()=>{const m=mine(),own=id=>S.owned.includes(id);$('purse').textContent='Косточки: '+num(purse());
 $('tabs').innerHTML=Object.entries(SLOT).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===slot}">${v}</button>`).join('');
 const ids=Object.keys(ART[slot]).filter(id=>S.shop?.[id]!=null).sort((a,b)=>S.shop[a]-S.shop[b]);
-$('items').innerHTML=ids.map(id=>`<button class="it" data-i="${id}" aria-pressed="${id===pick}">${slot==='suit'?ART.dog(m.fur,m.ears,id):'<canvas></canvas>'}${esc(ART[slot][id].name)}<small class="${own(id)?'own':''}">${m.look?.[slot]===id?'Надето':own(id)?'Куплено':num(S.shop[id])}</small></button>`).join('')||'<p class="mute">Магазин ещё настраивается.</p>';
+$('items').innerHTML=ids.map(id=>`<button class="it" data-i="${id}" aria-pressed="${id===pick}">${slot==='suit'?ART.pet(m.pet,id):'<canvas></canvas>'}${esc(ART[slot][id].name)}<small class="${own(id)?'own':''}">${m.look?.[slot]===id?'Надето':own(id)?'Куплено':num(S.shop[id])}</small></button>`).join('')||'<p class="mute">Магазин ещё настраивается.</p>';
 if(slot!=='suit')document.querySelectorAll('.it').forEach(b=>{const id=b.dataset.i,[c,w]=canvas(b.querySelector('canvas'),92),p={...m,look:{...m.look,[slot]:id}},col=colOf(p);if(slot==='trail')tail(c,Array.from({length:30},(_,i)=>[12+i*(w-24)/29,46+Math.sin(i/4)*20]),col,id);else land(c,[blob(w/2,46,Math.min(62,w*.36),32)],col,slot==='pattern'?id:null)})};
 const till=()=>{const m=mine(),b=$('buy'),h=$('hint');$('purse').textContent='Косточки: '+num(purse());b.hidden=!pick;if(!pick){h.textContent=told||'Нажмите на вещь, чтобы примерить.';return}
 const cost=S.shop[pick],own=S.owned.includes(pick),on=m.look?.[slot]===pick,need=cost-purse(),rate=rateOf(m);b.disabled=busy||(!own&&need>0);b.textContent=busy?'Секунду…':on?'Снять':own?'Надеть':'Купить за '+num(cost);
@@ -287,7 +287,7 @@ const P=(x,y)=>[46.4776+y/111200,30.7513+x/76700,0],path=q=>q.slice(1).flatMap((
 const LOOPS=[path([[0,0],[60,90],[40,210],[170,260],[270,200],[250,60],[140,-20],[8,0]]),path([[230,215],[290,330],[430,340],[500,230],[430,110],[320,90],[245,120]])];
 const take=(m,got)=>{for(const p of demo.players)if(p!==m)got.forEach(k=>p.set.delete(k));got.forEach(k=>m.set.add(k));demo.players.forEach(prepare)};
 const play=()=>{$('extra').hidden=true;$('more').setAttribute('aria-expanded',false);$('panel').scrollTop=0;const busya=path([[330,60],[340,250],[420,310],[560,280],[590,120],[480,20],[338,60]]);
-demo={at:Date.now(),shops:[{name:'',icon:'paw',lat:P(400,215)[0],lon:P(400,215)[1]}],trail:[],i:0,l:0,players:[{me:1,dog:S?.players.find(p=>p.me)?.dog||'Грей',owner:'',color:0,fur:2,ears:1,bones:0,set:new Set()},{dog:'Буся',owner:'',color:1,set:new Set(enclosed(busya,new Set()))}].map(prepare)};
+demo={at:Date.now(),shops:[{name:'',icon:'paw',lat:P(400,215)[0],lon:P(400,215)[1]}],trail:[],i:0,l:0,players:[{me:1,dog:S?.players.find(p=>p.me)?.dog||'Грей',owner:'',color:0,pet:S?.players.find(p=>p.me)?.pet||'husky',bones:0,set:new Set()},{dog:'Буся',owner:'',color:1,pet:'jack',set:new Set(enclosed(busya,new Set()))}].map(prepare)};
 follow=false;center(P(290,150));V.z=W<700?15.6:16.4;note='За собакой тянется линия, как в «змейке».';paint();size();
 const finish=()=>{const m=demo.players[0],got=enclosed(demo.trail,m.set);demo.trail=demo.trail.slice(-1);if(got)take(m,got)};
 if(calm.matches){for(const l of LOOPS){demo.trail=l.slice();finish()}note='Две петли замкнуты: зоомагазин и кусок Буси теперь ваши.';paint();dirty=true;return}

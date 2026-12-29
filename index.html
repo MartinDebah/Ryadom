@@ -37,7 +37,6 @@ dialog{border:0;padding:0;background:none;max-width:min(94vw,900px)}dialog::back
 .why{border-radius:16px;padding:11px 14px;font-size:15px}.why b{display:block}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}legend{font-weight:600;padding:0 0 8px}
 .chip{position:relative;display:inline-flex}.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.chip span{min-height:44px;display:flex;align-items:center;border-radius:22px;padding:8px 16px;background:var(--soft);font-weight:600;font-size:15px}.chip input:checked+span{background:var(--ink);color:var(--bg)}.chip input:focus-visible+span{outline:3px solid #2F7FC1;outline-offset:2px}
-.chip .sw{width:44px;height:44px;padding:0;border:4px solid var(--card)}.chip input:checked+.sw{border-color:var(--ink)}
 label.f{display:grid;gap:6px;font-weight:600}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 36px);background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-weight:600;z-index:6}
 #play{position:relative;display:block;overflow:hidden;border-radius:30px;background:#10231B;color:#F3F7F1;text-decoration:none;padding:150px 20px 20px;isolation:isolate;box-shadow:0 14px 34px rgba(16,35,27,.28)}#play svg{position:absolute;inset:0;width:100%;height:190px;z-index:-1;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}#play b{display:block;font:700 31px/1.1 Unbounded,system-ui,sans-serif;color:#FFC83D}#play p{margin:8px 0 16px;font-size:17px}#play .btn{width:100%;min-height:60px;border-radius:20px;font:700 20px/1.2 Unbounded,system-ui,sans-serif;pointer-events:none}
@@ -66,7 +65,7 @@ label.f{display:grid;gap:6px;font-weight:600}.two{display:grid;grid-template-col
 <dialog id="big" aria-label="Фото"><img id="bigimg" alt=""><button id="bigx">Закрыть</button></dialog>
 <dialog id="ed" aria-labelledby="edt"><div class="pad"><h2 id="edt">Настройте фото</h2><canvas id="edc" width="1000" height="1000" tabindex="0" role="img" aria-label="Кадр. Двигайте пальцем или стрелками"></canvas><label class="f" for="edz">Масштаб<input type="range" id="edz" min="0" max="100" value="0"></label><p class="mute">Двигайте фото пальцем, двумя пальцами меняйте масштаб.</p><div class="row"><button id="edr">Повернуть</button><button id="edf">Целиком</button></div><div class="row"><button id="edx">Отмена</button><button class="go" id="edo">Готово</button></div></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="vid.js?v=7"></script>
+<script src="vid.js?v=8"></script>
 <script>
 // Адрес базы и открытый ключ (publishable). Секретный ключ сюда вписывать нельзя.
 window.RYADOM = {
@@ -78,11 +77,8 @@ window.RYADOM = {
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const FUR=[['#C98B4E','#7A4A24','#FFF4E6','Рыжий'],['#3B3F45','#24272B','#D9A566','Чёрный с подпалом'],['#B9B4AA','#8E887C','#FFFFFF','Серый'],['#F1E6D2','#D8C29C','#FFFFFF','Белый'],['#6B432A','#472A19','#D8B08C','Шоколадный'],['#E39A54','#C67A35','#FFFFFF','Рыже-белый']];
-const BG=['#CFE3D3','#F6DFB8','#C9DCE4','#E3CFE0','#F6DFB8','#C9DCE4'];
 // key: [question, options, multiple]
 const Q={
-ears:['Уши',['Висячие','Стоячие']],fur:['Окрас',FUR.map(f=>f[3])],
 sex:['Пол',['Мальчик','Девочка']],size:['Размер',['Маленькая','Средняя','Крупная']],energy:['Энергия',['Спокойная','Обычная','Ураган']],
 dogs:['Как с другими собаками',['Дружит со всеми','Дружит выборочно','Осторожничает']],
 likes:['Что любит',['Догонялки','Мяч','Нюхать всё','Учить команды','Плавать'],1],
@@ -106,7 +102,7 @@ for(const k in Q){const n=Q[k][1].length,ok=v=>Number.isInteger(v)&&v>=0&&v<n;o[
 o.id=String(p.id??'').replace(/[^a-z0-9-]/gi,'').slice(0,40);return o.id?o:null};
 const years=a=>{if(!a)return'возраст не указан';if(a<1)return'меньше года';const s=String(a).replace('.',',');if(a%1)return s+' года';const x=a%10,y=a%100;return s+(x===1&&y!==11?' год':x>1&&x<5&&(y<12||y>14)?' года':' лет')};
 const low=s=>s[0].toLowerCase()+s.slice(1),names=(k,v)=>v.map(i=>low(Q[k][1][i])).join(', ');
-const face=p=>{const[f,e,m]=FUR[p.fur],up=p.ears===1;return`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${BG[p.fur]}"/><path d="M26 100Q28 78 50 78Q72 78 74 100Z" fill="${f}"/><path d="M32 86Q50 95 68 86L69 92Q50 101 31 92Z" fill="#FF6B2C"/>${up?`<path d="M27 40L24 8Q38 12 47 26ZM73 40L76 8Q62 12 53 26Z" fill="${e}"/>`:''}<path d="M50 20C69 20 77 34 76 50C75 70 64 84 50 84C36 84 25 70 24 50C23 34 31 20 50 20Z" fill="${f}"/><path d="M50 22C54 30 55 42 58 50C68 54 68 78 50 79C32 78 32 54 42 50C45 42 46 30 50 22Z" fill="${m}"/>${up?'':`<path d="M36 22C22 20 13 32 14 50C15 63 24 66 27 56C29 46 30 34 36 22ZM64 22C78 20 87 32 86 50C85 63 76 66 73 56C71 46 70 34 64 22Z" fill="${e}"/>`}<g fill="#16211B"><circle cx="37" cy="46" r="4.2"/><circle cx="63" cy="46" r="4.2"/><path d="M43 57Q50 53 57 57Q56 64 50 65Q44 64 43 57Z"/></g><path d="M50 65V69M50 69Q45 75 40 70M50 69Q55 75 60 70" fill="none" stroke="#16211B" stroke-width="2" stroke-linecap="round"/></svg>`};
+const face=p=>{const b=st.pets?.[p.id];return b&&window.ART?.pet?ART.pet(b):`<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="67" text-anchor="middle" font-family="Unbounded,system-ui,sans-serif" font-weight="700" font-size="46" fill="#16211B">${esc((p.dog||'?')[0].toUpperCase())}</text></svg>`};
 const both=(a,b)=>a.filter(x=>b.includes(x));
 const match=(a,b)=>{
 let n=0;const dog=[],me=[],care=[];const sz=Math.abs(a.size-b.size),en=Math.abs(a.energy-b.energy);
@@ -125,8 +121,8 @@ return{n,dog,me,care,word:n>=10?'Очень подходите':n>=6?'Подхо
 const cap=a=>{const s=a.join(', ');return s?s[0].toUpperCase()+s.slice(1)+'.':''};
 const urlOf=(p,k)=>{const v=st.ph[p.id]?.[k];return v?st.url[p.id+'/'+k+'.jpg']?.u:''};
 const photo=(p,k)=>{const u=urlOf(p,k);return u?`<button type="button" class="ph" data-big="${esc(u)}" aria-label="Открыть фото: ${esc(p[k])}"><img src="${esc(u)}" alt="${esc(p[k])}" loading="lazy"></button>`:''};
-const avatar=p=>`<div class="av">${photo(p,'dog')||`<div class="ph">${face(p)}</div>`}${photo(p,'owner')}</div>`;
-const hero=p=>{const a=photo(p,'dog'),b=photo(p,'owner');return a||b?`<div class="hero">${a||`<div class="ph" style="background:${BG[p.fur]}">${face(p)}</div>`}${b}</div>`:''};
+const avatar=p=>`<div class="av">${photo(p,'dog')||`<div class="ph" style="background:#CFE3D3">${face(p)}</div>`}${photo(p,'owner')}</div>`;
+const hero=p=>{const a=photo(p,'dog'),b=photo(p,'owner');return a||b?`<div class="hero">${a||`<div class="ph" style="background:#CFE3D3">${face(p)}</div>`}${b}</div>`:''};
 const FIGS=16,shelf=p=>{const n=Math.min(FIGS,st.found?.[p.id]||0);return p.id&&p.id===st.uid?`<p style="margin-top:6px"><a href="igra.html#polka" style="color:inherit;font-weight:600">Статуэтки: ${n} из ${FIGS}</a></p>`:n?`<p class="mute" style="margin-top:4px">Нашли статуэток: ${n} из ${FIGS}</p>`:''};
 const head=(p,extra='',big)=>`<div class="who">${big?'':avatar(p)}<div><h2>${esc(p.dog)} и ${esc(p.owner)}</h2><p class="mute">${esc(p.breed||'Порода не указана')}, ${years(p.age)}${p.area?'. '+esc(p.area):''}</p>${shelf(p)}${extra}</div></div>`;
 const byId=i=>st.people.find(p=>p.id===i),other=q=>q.from_id===st.uid?q.to_id:q.from_id;
@@ -158,12 +154,12 @@ $('game').innerHTML=`<a id="play" href="igra.html">${SCENE}<b>Захват</b><p
 <a id="ken" class="card" href="pitomnik.html">${pic||'<i style="background:var(--mint)"></i>'}<div><h2>Питомник</h2><p class="mute">${k?.breed?`Уровень ${k.level}. Гонка, канат и гости тоже здесь.`:'Игра для дома: заведите щенка.'}</p><span class="tag" style="${ready?'background:var(--go);color:var(--on)':''}">${!k?.breed?'Выбрать породу':ev||'Миска через '+span(left)}</span></div></a>
 <button data-act="share" style="background:var(--ink);color:var(--bg);min-height:54px">Позвать друзей</button>${st.ready&&!st.me?needMe:''}`};
 setInterval(()=>{if(!document.hidden&&st.ken)drawGame()},30000);
-const ask=(k,v)=>{const[t,o,many]=Q[k];return`<fieldset><legend>${t}</legend><div class="row">${o.map((x,i)=>`<label class="chip"><input type="${many?'checkbox':'radio'}" name="${k}" id="${k}-${i}" value="${i}" ${(many?(v[k]||[]).includes(i):v[k]===i)?'checked':''}><span ${k==='fur'?`class="sw" style="background:${FUR[i][0]}"`:''}>${k==='fur'?`<i style="position:absolute;clip-path:inset(50%)">${x}</i>`:x}</span></label>`).join('')}</div></fieldset>`};
+const ask=(k,v)=>{const[t,o,many]=Q[k];return`<fieldset><legend>${t}</legend><div class="row">${o.map((x,i)=>`<label class="chip"><input type="${many?'checkbox':'radio'}" name="${k}" id="${k}-${i}" value="${i}" ${(many?(v[k]||[]).includes(i):v[k]===i)?'checked':''}><span>${x}</span></label>`).join('')}</div></fieldset>`};
 const text=(k,v)=>`<label class="f" for="${k}">${TXT[k][0]}<input id="${k}" name="${k}" maxlength="${TXT[k][1]}" value="${esc(v[k]??'')}" autocomplete="off"></label>`;
-const base={ears:0,fur:0,size:1,energy:1,mood:2,sex:0,goal:[0,1],likes:[],time:[]};
+const base={size:1,energy:1,mood:2,sex:0,goal:[0,1],likes:[],time:[]};
 const read=()=>{const d=new FormData($('form')),o={};for(const k in TXT)o[k]=d.get(k)||'';o.age=d.get('age')||'';o.adult=d.has('adult');for(const k in Q)o[k]=Q[k][2]?d.getAll(k).map(Number):d.has(k)?Number(d.get(k)):undefined;return o};
 const drawForm=()=>{const v={...base,...st.me,...st.draft};
-$('form').innerHTML=`<div class="card"><div class="pad"><div class="who"><div id="prev" style="flex:none">${face(v)}</div><h2>Собака</h2></div>${ask('ears',v)}${ask('fur',v)}<div class="two">${text('dog',v)}${text('breed',v)}<label class="f" for="age">Возраст, лет<input id="age" name="age" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(v.age??'')}"></label></div>${['sex','size','energy','dogs','likes','vac'].map(k=>ask(k,v)).join('')}</div></div><div class="card"><div class="pad"><h2>Вы</h2><div class="two">${text('owner',v)}${text('area',v)}</div>${['goal','time','mood'].map(k=>ask(k,v)).join('')}${text('tg',v)}<p class="mute">Анкету видят участники «Рядом». Telegram увидят только те, с кем вы оба согласились познакомиться. Не пишите адрес и телефон.</p><label class="row" for="adult" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" id="adult" name="adult" style="width:24px;height:24px;flex:none;accent-color:var(--go)" ${v.adult||st.me?'checked':''}><span>Мне есть 18 лет, и я согласен с правилами внизу страницы</span></label></div></div>${st.me||st.uid?'':`<div class="card"><div class="pad"><h2>Логин и пароль</h2>${creds('n',true)}${keep}</div></div>`}<button class="go" type="submit" style="min-height:58px">Сохранить анкету</button>`};
+$('form').innerHTML=`<div class="card"><div class="pad"><h2>Собака</h2><div class="two">${text('dog',v)}${text('breed',v)}<label class="f" for="age">Возраст, лет<input id="age" name="age" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(v.age??'')}"></label></div>${['sex','size','energy','dogs','likes','vac'].map(k=>ask(k,v)).join('')}</div></div><div class="card"><div class="pad"><h2>Вы</h2><div class="two">${text('owner',v)}${text('area',v)}</div>${['goal','time','mood'].map(k=>ask(k,v)).join('')}${text('tg',v)}<p class="mute">Анкету видят участники «Рядом». Telegram увидят только те, с кем вы оба согласились познакомиться. Не пишите адрес и телефон.</p><label class="row" for="adult" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" id="adult" name="adult" style="width:24px;height:24px;flex:none;accent-color:var(--go)" ${v.adult||st.me?'checked':''}><span>Мне есть 18 лет, и я согласен с правилами внизу страницы</span></label></div></div>${st.me||st.uid?'':`<div class="card"><div class="pad"><h2>Логин и пароль</h2>${creds('n',true)}${keep}</div></div>`}<button class="go" type="submit" style="min-height:58px">Сохранить анкету</button>`};
 const tile=(k,t)=>{const has=st.ph[st.uid]?.[k];return`<div>${photo(st.me,k)||`<div class="empty">${t}</div>`}<label class="btn pick ${has?'':'go'}">${has?'Заменить':'Добавить'}<input type="file" id="file-${k}" data-photo="${k}" accept="image/*" aria-label="${t}: выбрать"></label>${has?`<button data-act="unphoto" data-id="${k}">Удалить</button>`:''}</div>`};
 const tiles=()=>`<div class="tiles">${tile('dog','Фото собаки')}${tile('owner','Ваше фото')}</div><p class="mute">Фото видят все участники «Рядом», добавлять их необязательно. Выбирайте снимки, где не видно дома и номера телефона, и только свои.</p>`;
 // Redrawing on a canvas shrinks the picture and drops its metadata, location included.
@@ -229,6 +225,7 @@ st.tg={};for(const x of c)if(/^[A-Za-z]\w{3,31}$/.test(x.tg))st.tg[x.id]=x.tg;
 const all=p.map(clean).filter(Boolean);st.me=all.find(x=>x.id===st.uid)||null;if(st.me)st.me.tg=st.tg[st.uid]||'';
 st.people=all.filter(x=>x.id!==st.uid);st.reqs=q;st.photosOn=p.some(x=>'dog_photo'in x)||(!p.length&&st.photosOn);st.ph={};for(const x of p)st.ph[x.id]={dog:Number(x.dog_photo)||0,owner:Number(x.owner_photo)||0};await sign();st.ready=true;
 try{const f=await sb.rpc('g_found');st.found=f.error?{}:f.data||{}}catch{st.found={}}
+try{const f=await sb.rpc('k_faces');st.pets=f.error?{}:f.data||{}}catch{st.pets={}}
 try{const k=await sb.rpc('k_state');st.ken=k.error?null:k.data;st.kenAt=Date.now()}catch{st.ken=null}
 const n=q.filter(x=>x.status==='new'&&x.to_id===st.uid&&byId(x.from_id)).length;document.querySelector('nav [data-go=friends]').textContent='Друзья'+(n?' ('+n+')':'');
 })().finally(()=>{loading=null});
@@ -267,7 +264,7 @@ e.target.value='';let b;
 try{b=await edit(f)}catch(x){console.error(x);return say('Этот файл не открылся. Выберите другое фото.')}
 if(!b)return;document.querySelectorAll('[data-photo]').forEach(x=>x.disabled=true);say('Загружаем фото…');
 if(await act(async()=>{const x=await sb.storage.from('photos').upload(st.uid+'/'+k+'.jpg',b,{contentType:'image/jpeg',upsert:true});return x.error?x:sb.from('profiles').update({[k+'_photo']:Date.now()}).eq('id',st.uid)}))say('Фото добавлено');else drawMine()});
-$('form').addEventListener('input',()=>{st.draft=read();$('prev').innerHTML=face(st.draft);save()});
+$('form').addEventListener('input',()=>{st.draft=read();save()});
 $('form').addEventListener('submit',async e=>{e.preventDefault();const o=read(),stop=(i,m)=>{$(i).focus();say(m)};
 for(const[k,m]of[['dog','Напишите кличку собаки'],['owner','Напишите, как вас зовут'],['area','Напишите город и район'],['tg','Напишите имя в Telegram, чтобы вам могли ответить']])if(o[k].trim().length<(k==='area'?2:1))return stop(k,m);
 for(const[k,m]of[['dogs','Отметьте, как собака ладит с другими'],['vac','Отметьте, сделаны ли прививки']])if(o[k]===undefined)return stop(k+'-0',m);
@@ -279,7 +276,7 @@ const first=!st.me,{tg,...row}=p,b=$('form').querySelector('[type=submit]');
 let acc=null;if(!st.uid&&!(acc=getCreds('n')))return;b.disabled=true;
 if(acc)try{const d=ok(await sb.auth.signUp(acc));if(!d.session)throw{code:'setup'};setUser(d.user)}catch(x){authErr(x);b.disabled=false;return}
 row.id=st.uid;
-try{ok(await sb.from('profiles').upsert({...row,adult:true}));ok(await sb.from('contacts').upsert({id:st.uid,tg}));st.draft={};save();await reload();show(first&&st.photosOn?'me':'pairs');say(first&&st.photosOn?'Анкета сохранена. Теперь можно добавить фото':'Анкета сохранена, соседи вас видят')}catch(x){problem(x)}
+try{ok(await sb.from('profiles').upsert({...row,ears:0,fur:0,adult:true}));ok(await sb.from('contacts').upsert({id:st.uid,tg}));st.draft={};save();await reload();show(first&&st.photosOn?'me':'pairs');say(first&&st.photosOn?'Анкета сохранена. Теперь можно добавить фото':'Анкета сохранена, соседи вас видят')}catch(x){problem(x)}
 b.disabled=false});
 const start=async()=>{const c=window.RYADOM||{};
 if(!/^https:\/\//.test(c.url||'')||!c.key||/ВСТАВЬТЕ/.test(c.url+c.key))return wait('Страничка ещё не подключена к базе. Впишите адрес и ключ в файл config.js.');

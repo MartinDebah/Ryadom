@@ -2,9 +2,7 @@
    Художнику: меняйте только этот файл. Собака рисуется на поле 0…100, голова занимает примерно 13…87 по ширине и 8…85 по высоте.
    Костюм состоит из слоёв: back (за головой), front (поверх головы), over (поверх всего), fur (своя шерсть), eyes (свои глаза). */
 {
-const FUR=[['#C98B4E','#7A4A24','#FFF4E6'],['#3B3F45','#24272B','#D9A566'],['#B9B4AA','#8E887C','#FFFFFF'],['#F1E6D2','#D8C29C','#FFFFFF'],['#6B432A','#472A19','#D8B08C'],['#E39A54','#C67A35','#FFFFFF']];
 const O='#16211B',ln=`stroke="${O}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
-const EYES=`<circle cx="37" cy="46" r="4.6" fill="${O}"/><circle cx="63" cy="46" r="4.6" fill="${O}"/><circle cx="38.600" cy="44.300" r="1.500" fill="#fff"/><circle cx="64.600" cy="44.300" r="1.500" fill="#fff"/>`;
 const SUIT={
 pirate:{name:'Пират',back:`<path d="M10 112C10 90 28 81 50 81C72 81 90 90 90 112Z" fill="#F6F1E4" ${ln}/><path d="M13 97Q50 84 87 97L89 105Q50 92 11 105Z" fill="#D8362F"/><path d="M27 84Q50 98 73 84L70 93Q50 104 30 93Z" fill="#D8362F" ${ln}/>`,
 front:`<path d="M22 36Q50 26 79 40" fill="none" stroke="${O}" stroke-width="3"/><path d="M54 40Q64 34 73 42Q74 54 63 55Q53 53 54 40Z" fill="${O}"/>
@@ -36,8 +34,6 @@ const TRAIL={
 steps:{name:'Лапки',step:15,at(c,a,i,col){c.rotate(a+Math.PI/2);c.translate(i%2?6:-6,0);c.fillStyle='#0B1A14';paw(c,1.35);c.fillStyle=col;paw(c,1.05)}},
 stars:{name:'Звёзды',step:17,line:.35,at(c,a,i,col){c.translate(0,i%2?5:-5);c.rotate(i);c.shadowColor=col;c.shadowBlur=8;c.fillStyle=i%3?'#FFF6C9':col;star(c,i%3?8:11)}},
 rainbow:{name:'Радуга',bands:['#FF4B4B','#FFA62E','#FFE94A','#46DB6B','#3FA9FF','#A565FF']}};
-const dog=(fur,ears,suit)=>{const s=SUIT[suit]||{},[f,e,m]=s.fur||FUR[fur]||FUR[0],up=ears===1;
-return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="-10 -16 120 120">${s.back||''}${up?`<path d="M27 40L24 8Q38 12 47 26ZM73 40L76 8Q62 12 53 26Z" fill="${e}"/>`:''}<path d="M50 20C69 20 77 34 76 50C75 70 64 84 50 84C36 84 25 70 24 50C23 34 31 20 50 20Z" fill="${f}"/><path d="M50 22C54 30 55 42 58 50C68 54 68 78 50 79C32 78 32 54 42 50C45 42 46 30 50 22Z" fill="${m}"/>${up?'':`<path d="M36 22C22 20 13 32 14 50C15 63 24 66 27 56C29 46 30 34 36 22ZM64 22C78 20 87 32 86 50C85 63 76 66 73 56C71 46 70 34 64 22Z" fill="${e}"/>`}${s.eyes||EYES}<path d="M43 57Q50 53 57 57Q56 64 50 65Q44 64 43 57Z" fill="${O}"/><path d="M50 65V69M50 69Q45 75 40 71M50 69Q55 75 60 71" fill="none" stroke="${O}" stroke-width="2.200" stroke-linecap="round"/>${s.front||''}${s.over||''}</svg>`};
 // Значки медалей: рисуются на поле −20…20, цвет задаётся снаружи
 const ICON={
 leaf:'<path d="M-13 12C-14-6-2-14 14-14C15 3 6 14-9 11M-13 14C-8 4-2-2 6-6" />',ball:'<circle r="13"/><path d="M-9-9C-2-3-2 5-9 9M9-9C2-3 2 5 9 9"/>',heart:'<path d="M0 13C-22-1-13-16 0-6C13-16 22-1 0 13Z"/>',bowl:'<path d="M-10-3H10L15 11H-15Z"/><path d="M-7-4C-6-11 6-11 7-4"/>',
@@ -139,5 +135,9 @@ ${on(2)?`<g transform="translate(116 308)"><circle r="13" fill="#B7E34A" ${ln}/>
 ${Y.dig!=null?`<g transform="translate(28 318)"><path d="M-26 6Q-16-22 4-18Q22-16 30 6Z" fill="#7A4A24" ${ln}/><path d="M-10-4L-4-8M8-6L14-2" stroke="#B98352" stroke-width="3" stroke-linecap="round"/>${Y.dig>0?`<g class="dirt" fill="#7A4A24"><circle cx="-8" cy="-26" r="3.500"/><circle cx="6" cy="-34" r="3"/><circle cx="18" cy="-26" r="3.500"/></g>`:`<path d="M-6-14H12V-30H-6Z" fill="#FFC83D" ${ln}/><path d="M3-52V-40" stroke="#FFC83D" stroke-width="7" stroke-linecap="round"/><circle cx="3" cy="-35" r="0"/>`}</g>`:''}${front}</svg>`};
 // Голова для бегов: без груди и ошейника, отдельной картинкой.
 const head=id=>{const s=figure(id,true,true),i=s.indexOf('<g transform'),j=s.search(/<path d="M(30 91|28 90)/),t=s.lastIndexOf('<path');return `<svg xmlns="http://www.w3.org/2000/svg" width="270" height="240" viewBox="-4 -8 108 96">${s.slice(i,j)}${s.slice(t)}</svg>`};
-window.ART={kennel,head,decor:DECOR,paint:PAINT,thing,perk:PERK,fig:FIG,figure,rar:RAR,medal,shop,dog,suit:SUIT,color:COLOR,pattern:PATTERN,trail:TRAIL};
+// Собака из питомника для карты, с костюмом из магазина.
+const pet=(id,suit)=>{id=FIG[id]?id:'corgi';const s=SUIT[suit]||{},b=FIG[id];let q;if(s.fur)FIG[id]={...b,f:s.fur[0],ear:[b.ear[0],s.fur[1],s.fur[2]],m:`<path d="M50 24C55 34 56 44 60 51C69 55 68 81 50 85C32 81 31 55 40 51C44 44 45 34 50 24Z" fill="${s.fur[2]}"/>`,eye:null};try{q=figure(id,true,true)}finally{FIG[id]=b}
+const h=q.indexOf('<g transform'),e=q.indexOf('<g><circle cx="38"'),n=q.indexOf('<path d="M42 58Q50 53'),c=q.search(/<path d="M(30 91|28 90)/),t=q.lastIndexOf('<path');
+return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="-10 -16 120 120">${s.back||q.slice(0,h)}${q.slice(h,e)}${s.eyes?s.eyes+'<g>':q.slice(e,n)}${q.slice(n,c)}${s.back?'':q.slice(c,t)}${s.front||''}${s.over||''}</svg>`};
+window.ART={kennel,pet,head,decor:DECOR,paint:PAINT,thing,perk:PERK,fig:FIG,figure,rar:RAR,medal,shop,suit:SUIT,color:COLOR,pattern:PATTERN,trail:TRAIL};
 }
