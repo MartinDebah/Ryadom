@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Собачьи бега: Рядом</title>
+<title>Гонка: Рядом</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@500;700&display=swap">
 <style>
@@ -23,11 +23,11 @@ ol{list-style:none;display:grid;gap:6px}li{display:flex;justify-content:space-be
 </style>
 </head>
 <body>
-<main id="lobby"><div class="top"><a class="btn pill" href="pitomnik.html">Питомник</a></div><h1>Собачьи бега</h1><div id="list" style="display:grid;gap:12px"><p class="mute">Готовим дорожку…</p></div></main>
+<main id="lobby"><div class="top"><a class="btn pill" href="pitomnik.html">Питомник</a></div><h1 id="ttl">Гонка</h1><div id="list" style="display:grid;gap:12px"><p class="mute">Готовим дорожку…</p></div></main>
 <div id="run" hidden><canvas id="cv" role="img" aria-label="Дорожка с препятствиями. Касание или пробел: прыжок"></canvas><button id="quit">Сойти</button><button id="snd"></button></div>
 <div id="end" role="dialog" aria-modal="true" aria-labelledby="et" hidden><div><div id="ep"></div><h1 id="et"></h1><p id="es"></p><p id="prize" role="status"></p><button class="go" id="e1"></button><button id="e2">К списку</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="vid.js?v=6"></script>
+<script src="vid.js?v=7"></script>
 <script>
 /*SIM*/
 // Эти же правила считает база (private.r_sim): менять только вместе.
@@ -51,6 +51,8 @@ const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JY
 const $=i=>document.getElementById(i),ART=window.ART||{},FIG=ART.fig||{},esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const sec=t=>(t/60).toFixed(2).replace('.',',')+' с',why=e=>e?.code==='P0001'?e.message:'Нет связи. Попробуйте ещё раз.';
 const pick=b=>FIG[b]?b:'corgi',face=b=>ART.head?ART.head(pick(b)):'',mem={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const TUG=new URLSearchParams(location.search).get('g')==='kanat',kind=TUG?'tug':'race';if(TUG){document.title='Канат: Рядом';$('ttl').textContent='Канат'}
+const pts=n=>{const a=n%10,b=n%100;return n+(a===1&&b!==11?' очко':a>1&&a<5&&(b<12||b>14)?' очка':' очков')},res=t=>TUG?pts(1000-t):sec(t);
 let sb=null,L=null,R=null,G=null,again=null;
 const call=async(f,a)=>{const r=await sb.rpc(f,a);if(r.error)throw r.error;return r.data};
 // ---------- Звук ----------
@@ -102,40 +104,71 @@ const draw=f=>{const g=G;if(!g)return;const vw=W/Z,vh=H/Z,gy=Math.round(vh*(vh>5
  cx.font='700 22px Unbounded,sans-serif';cx.textAlign='left';cx.lineWidth=5;cx.strokeStyle=INK;cx.fillStyle='#fff';const tt=((me.done||me.t)/60).toFixed(1).replace('.',',');cx.strokeText(tt,bx,by+42);cx.fillText(tt,bx,by+42);
  if(!g.go||g.clock<g.go+40){const n=g.go?'Вперёд!':String(Math.max(1,3-Math.floor(g.clock/50)));cx.textAlign='center';cx.font=`700 ${g.go?44:84}px Unbounded,sans-serif`;cx.lineWidth=10;cx.strokeText(n,vw/2,gy*.52);cx.fillText(n,vw/2,gy*.52);if(!g.go){label('Коснитесь экрана, чтобы прыгнуть',vw/2,gy+92);label('Косточка даёт ускорение',vw/2,gy+120)}}
  cx.restore()};
+// ---------- Канат ----------
+const N=36,beats=seed=>{let s=seed,t=500;const r=()=>s=s*16807%2147483647,o=[];for(let i=0;i<N;i++){o.push(t);t+=(640-6*i)*(r()%5===0&&i%2?2:1)}return o};
+const worth=e=>e<=70?3:e<=130?2:e<=200?1:0,sum=(a,n)=>a.slice(0,n).reduce((x,e)=>x+worth(e),0);
+const tugBot=seed=>{let s=seed%2147483646+1;const r=()=>(s=s*48271%2147483647)/2147483647,j=[];for(let i=0;i<N;i++){const k=r();j.push(k<.12?999:k<.4?Math.floor(135+r()*60):k<.75?Math.floor(75+r()*50):Math.floor(r()*65))}return{jumps:j,ticks:1000-sum(j,N)}};
+const tugTap=()=>{const g=G;if(!g||!g.go||g.i>=N)return;const now=g.ms+Math.min(100,performance.now()-g.last);if(now-g.tap<120)return;g.tap=now;const e=Math.round(Math.abs(now-g.bt[g.i]));if(e>200){if(now<g.bt[g.i]&&g.bt[g.i]-now<(g.i?g.bt[g.i]-g.bt[g.i-1]:500)*.75)judge(999,'Рано!');return}judge(e)};
+const judge=(e,s)=>{const g=G,w=worth(e);g.errs.push(e);g.i++;g.say={s:s||['Мимо','Слабо','Хорошо!','Точно!'][w],w,t:g.ms};if(w){g.heave=1;beep(260+w*110,420+w*150,.12);if(w===3)navigator.vibrate?.(25)}else beep(180,90,.18,'sawtooth',.07)};
+const tugStep=dt=>{const g=G;if(!g.go){const b=Math.floor(g.ms/800);g.ms+=dt;if(Math.floor(g.ms/800)!==b||!g.cd){g.cd=1;beep(g.ms>=2400?880:440,g.ms>=2400?880:440,.12)}if(g.ms>=2400){g.go=1;g.ms=0}return}
+ const p=g.ms;g.ms+=dt;for(const b of g.bt)if(p<b&&g.ms>=b)beep(130,60,.09,'sine',.22);while(g.i<N&&g.ms>g.bt[g.i]+200)judge(999);while(g.f<N&&g.ms>g.bt[g.f]+200)g.f++;
+ g.heave*=Math.pow(.02,dt/400);const goal=(sum(g.errs,g.i)-sum(g.fe,Math.min(g.f,g.i)))*2.600;g.pull+=(Math.max(-84,Math.min(84,goal))-g.pull)*Math.min(1,dt/180);
+ if(g.i>=N&&g.f>=N&&!g.end)g.end=g.ms+900;if(g.end&&g.ms>g.end)finish()};
+const tugDraw=()=>{const g=G;if(!g)return;const vw=W/Z,vh=H/Z,gy=Math.round(vh*(vh>560?.46:.5)),c=vw/2,sh=-g.pull,t=g.ms/16;cx.save();cx.scale(Z,Z);
+ const sky=cx.createLinearGradient(0,0,0,gy);(NIGHT?['#14204A','#3B4C86']:['#7FD0F5','#DDF4EE']).forEach((q,i)=>sky.addColorStop(i,q));cx.fillStyle=sky;cx.fillRect(0,0,vw,gy);cx.fillStyle=NIGHT?'#FFF1C4':'#FFE27A';cx.beginPath();cx.arc(vw-50,gy*.45,20,0,7);cx.fill();
+ cx.fillStyle=NIGHT?'#24513F':'#8ED27C';cx.beginPath();cx.moveTo(0,gy);for(let x=0;x<=vw+20;x+=20)cx.lineTo(x,gy-34-Math.sin(x/70)*16);cx.lineTo(vw,gy);cx.fill();cx.fillStyle=NIGHT?'#2B6A47':'#5DB255';cx.fillRect(0,gy-12,vw,vh);
+ path(()=>cx.ellipse(c,gy+8,vw*.46,26,0,0,7),NIGHT?'#B58A55':'#E2B878');path(()=>cx.ellipse(c,gy+8,30,9,0,0,7),'#7A4A24');
+ const dog=(b,x,m,h)=>{cx.save();cx.translate(x,gy+6);cx.scale(m*1.25,1.25);cx.rotate(-.1-h*.16);dogAt(-22,0,b,{px:9000+Math.sin(t*.25)*900*(1+h),y:0,vy:0,stun:0},t);cx.restore()};
+ const lx=c-104+sh,rx=c+104+sh,ry=gy-30;cx.lineCap='round';for(const[w,q]of[[10,INK],[5,'#E9D2A0']]){cx.lineWidth=w;cx.strokeStyle=q;cx.beginPath();cx.moveTo(lx+38,ry);cx.quadraticCurveTo(c+sh,ry+4+Math.sin(t*.3)*2,rx-38,ry);cx.stroke()}
+ path(()=>{cx.moveTo(c+sh-7,ry);cx.lineTo(c+sh+9,ry);cx.lineTo(c+sh+1,ry+26);cx.closePath()},'#E8412F');
+ dog(g.fb,rx,-1,.35+.3*Math.sin(t*.13));dog(g.mb,lx,1,g.heave);
+ label(g.fname,rx,gy-88);label('Вы',lx,gy-88);
+ const a=sum(g.errs,g.i),b=sum(g.fe,Math.min(g.f,g.i)),top=vh>560?66:30;cx.font='700 28px Unbounded,sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle=INK;cx.fillStyle='#fff';cx.strokeText(a+' : '+b,c,top);cx.fillText(a+' : '+b,c,top);
+ const ly=gy+Math.min(130,(vh-gy)*.42),hx=vw*.26,sp=.17;path(()=>rr(12,ly-34,vw-24,68,34),'rgba(11,26,20,.82)',0);
+ const now=g.go?g.ms:g.ms-2400;for(let i=g.i;i<N;i++){const x=hx+(g.bt[i]-now)*sp;if(x>vw-30)break;if(x<20)continue;cx.globalAlpha=Math.min(1,(vw-30-x)/30);path(()=>cx.arc(x,ly,15,0,7),'#FFC83D');cx.globalAlpha=1}
+ path(()=>cx.arc(hx,ly,24+g.heave*7,0,7),null,9);cx.beginPath();cx.arc(hx,ly,24+g.heave*7,0,7);cx.lineWidth=5;cx.strokeStyle='#FF6B2C';cx.stroke();
+ if(g.say&&g.ms-g.say.t<420){cx.font='700 19px Unbounded,sans-serif';cx.lineWidth=5;cx.strokeStyle=INK;cx.textAlign='left';cx.fillStyle=['#FF8F7A','#fff','#B7F56A','#FFD452'][g.say.w];const x=16,y=ly-46;cx.strokeText(g.say.s,x,y);cx.fillText(g.say.s,x,y)}
+ if(!g.go||g.ms<350){const n=g.go?'Тянем!':String(3-Math.floor(g.ms/800));cx.textAlign='center';cx.font=`700 ${g.go?40:70}px Unbounded,sans-serif`;cx.lineWidth=10;cx.strokeStyle=INK;cx.fillStyle='#fff';cx.strokeText(n,c,gy*.5+16);cx.fillText(n,c,gy*.5+16);if(!g.go)label('Касайтесь, когда кружок входит в кольцо',c,ly+54)}
+ cx.restore()};
+const tugFrame=now=>{const g=G;if(!g)return;tugStep(Math.min(100,Math.max(0,now-(g.last||now))));if(G!==g)return;g.last=now;tugDraw();requestAnimationFrame(tugFrame)};
+const tugStart=o=>{const gh=o.ghost||{...tugBot(o.seed),dog:'Сосед Шарик',breed:'jack'};R={...o,ghost:gh};G={bt:beats(o.seed),fe:gh.jumps,fb:gh.breed,fname:gh.dog,mb:L.breed,errs:[],i:0,f:0,ms:0,go:0,last:0,tap:-999,pull:0,heave:0};cv.setAttribute('aria-label','Канат. Касание или пробел в такт');show();requestAnimationFrame(tugFrame)};
+const show=()=>{img(G.mb);img(G.fb);$('lobby').hidden=true;$('end').hidden=true;$('run').hidden=false;document.body.style.overflow='hidden';fit()};
 // ---------- Забег ----------
 const tick=()=>{const g=G;g.clock++;if(!g.go){if(g.clock%50===1&&g.clock<150)beep(440,440,.1);if(g.clock>=150){g.go=g.clock;beep(880,880,.3)}return}
  const me=g.me;if(!me.done){const j=g.want>0&&me.y<=0;if(j){g.jumps.push(me.t);g.want=0;beep(320,640,.14)}else if(g.want>0)g.want--;me.lp=me.px;SIM.step(g.c,me,j);if(me.hit>=0){if(g.c.ok[me.hit]!==2&&g.c.ok[me.hit]!==1)g.down.add(me.hit);g.fx.push({t:g.clock,s:g.c.ok[me.hit]===2?'Плюх!':'Ой!'});beep(200,70,.25,'sawtooth',.1);navigator.vibrate?.(60)}if(me.got>=0){g.took.add(me.got);g.fx.push({t:g.clock,s:'Быстрее!'});beep(700,1300,.18)}if(me.done){g.fin=g.clock;beep(520,1040,.4)}}
  const e=g.foe;if(e&&!e.done){const j=g.fj[g.fi]===e.t;if(j)g.fi++;e.lp=e.px;SIM.step(g.c,e,j)}
  if(g.fin&&g.clock===g.fin+45)finish()};
 const frame=now=>{const g=G;if(!g)return;g.acc+=Math.min(100,now-(g.last||now));g.last=now;while(g.acc>=1000/60&&G===g){g.acc-=1000/60;tick()}if(G!==g)return;draw(g.go?g.acc/(1000/60):0);g.raf=requestAnimationFrame(frame)};
-const start=o=>{const c=SIM.course(o.seed),gh=o.ghost||{...SIM.bot(c,o.seed),dog:'Сосед Шарик',breed:'jack',bot:1};R={...o,ghost:gh};G={c,me:SIM.start(),foe:gh.hidden?null:SIM.start(),fj:gh.jumps||[],fi:0,fb:gh.breed,fname:gh.dog,mb:L.breed,jumps:[],want:0,clock:0,go:0,fin:0,acc:0,last:0,down:new Set,took:new Set,fx:[]};img(G.mb);img(G.fb);$('lobby').hidden=true;$('end').hidden=true;$('run').hidden=false;document.body.style.overflow='hidden';fit();requestAnimationFrame(frame)};
-const jump=()=>{if(G&&G.go&&!G.me.done)G.want=8};
+const start=o=>{if(TUG)return tugStart(o);const c=SIM.course(o.seed),gh=o.ghost||{...SIM.bot(c,o.seed),dog:'Сосед Шарик',breed:'jack',bot:1};R={...o,ghost:gh};G={c,me:SIM.start(),foe:gh.hidden?null:SIM.start(),fj:gh.jumps||[],fi:0,fb:gh.breed,fname:gh.dog,mb:L.breed,jumps:[],want:0,clock:0,go:0,fin:0,acc:0,last:0,down:new Set,took:new Set,fx:[]};show();requestAnimationFrame(frame)};
+const jump=()=>{if(TUG)return tugTap();if(G&&G.go&&!G.me.done)G.want=8};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});$('run').addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(!G||e.target.closest?.('button')||e.repeat)return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}});
 const lobby=async()=>{G=null;again=null;$('run').hidden=$('end').hidden=true;$('lobby').hidden=false;document.body.style.overflow='';await load()};
 $('quit').onclick=lobby;$('e2').onclick=lobby;
-const finish=()=>{const t=G.me.done,j=G.jumps,r=R;draw(0);G=null;$('end').hidden=false;$('e1').hidden=$('e2').hidden=false;$('ep').innerHTML=face(L.breed);send(r,j,t)};
+const finish=()=>{const t=TUG?1000-sum(G.errs,N):G.me.done,j=TUG?G.errs:G.jumps,r=R;if(!TUG)draw(0);G=null;$('end').hidden=false;$('e1').hidden=$('e2').hidden=false;$('ep').innerHTML=face(L.breed);send(r,j,t)};
 const say=(t,s,p,b,f)=>{$('et').textContent=t;$('es').textContent=s;$('prize').textContent=p||'';$('e1').textContent=b;$('e1').disabled=!f;$('e2').hidden=!f||f===lobby;again=f};
 $('e1').onclick=()=>again?.();
-const send=async(r,j,t)=>{say('Финиш: '+sec(t),'Записываем забег…','','Подождите',null);$('e2').hidden=true;const foe=r.ghost,gap=x=>sec(Math.abs(x-t));let d;
- try{d=await call(r.kind==='day'?'r_day':'r_done',r.kind==='day'?{jumps:j}:{race:r.id,jumps:j})}catch(e){console.error(e);$('e2').hidden=false;if(e?.code==='P0001')return say('Финиш: '+sec(t),e.message,'','К списку',lobby);return say('Финиш: '+sec(t),'Нет связи, забег ещё не записан. Не закрывайте страницу.','','Отправить ещё раз',()=>send(r,j,t))}
+const send=async(r,j,t)=>{const foe=r.ghost,gap=x=>TUG?pts(Math.abs(x-t)):sec(Math.abs(x-t)),FIN=TUG?'У вас '+pts(1000-t):'Финиш: '+sec(t),fast=TUG?'сильнее':'быстрее';let d;say(FIN,'Записываем результат…','','Подождите',null);$('e2').hidden=true;
+ try{d=await call(r.kind==='solo'?'t_solo':r.kind==='day'?'r_day':'r_done',r.kind==='solo'?{errs:j}:r.kind==='day'?{jumps:j}:{race:r.id,jumps:j})}catch(e){console.error(e);$('e2').hidden=false;if(e?.code==='P0001')return say(FIN,e.message,'','К списку',lobby);return say(FIN,'Нет связи, результат ещё не записан. Не закрывайте страницу.','','Отправить ещё раз',()=>send(r,j,t))}
  $('e2').hidden=false;const prize=d.paid?`Вкусняшки: +${d.paid}`:'';
- if(r.kind==='day'){const won=t<foe.ticks;return say(won?'Вы обогнали: '+foe.dog+'!':sec(t),(won?`Время ${sec(t)}. `:`${foe.dog} быстрее на ${gap(foe.ticks)}. `)+(d.was&&d.was<=t?`Ваш рекорд сегодня: ${sec(d.was)}.`:'Это ваш рекорд дня.')+(d.all>1?` Место: ${d.place} из ${d.all}.`:''),prize,'Ещё раз',async()=>{$('e1').disabled=true;try{L=await call('r_list')}catch{}day()})}
- if(r.kind==='new')return say('Вызов отправлен',`Ваше время ${sec(t)}. Когда ${r.friend} пробежит, результат появится здесь.`,'','К списку',lobby);
- say(t<foe.ticks?'Победа!':t===foe.ticks?'Ничья!':'Второе место',t===foe.ticks?'Время совпало до сотой!':t<foe.ticks?`Вы быстрее на ${gap(foe.ticks)}.`:`${foe.dog} быстрее на ${gap(foe.ticks)}. Вызовите на реванш!`,prize||'На сегодня награды за дуэли собраны','К списку',lobby)};
+ if(r.kind==='solo')return say(t<foe.ticks?'Победа!':t===foe.ticks?'Ничья!':'Шарик сильнее',`Вы ${1000-t}, ${foe.dog} ${1000-foe.ticks}.`,prize,'Ещё раз',solo);
+ if(r.kind==='day'){const won=t<foe.ticks;return say(won?'Вы обогнали: '+foe.dog+'!':sec(t),(won?`Время ${sec(t)}. `:`${foe.dog} быстрее на ${gap(foe.ticks)}. `)+(d.was&&d.was<=t?`Ваш рекорд сегодня: ${sec(d.was)}.`:'Это ваш рекорд дня.')+(d.all>1?` Место: ${d.place} из ${d.all}.`:''),prize,'Ещё раз',async()=>{$('e1').disabled=true;try{L=await call('r_list',{game:kind})}catch{}day()})}
+ if(r.kind==='new')return say('Вызов отправлен',`${TUG?FIN:'Ваше время '+sec(t)}. Когда ${r.friend} ${TUG?'потянет в ответ':'пробежит'}, результат появится здесь.`,'','К списку',lobby);
+ say(t<foe.ticks?'Победа!':t===foe.ticks?'Ничья!':'Второе место',t===foe.ticks?TUG?'Поровну!':'Время совпало до сотой!':t<foe.ticks?`Вы ${fast} на ${gap(foe.ticks)}.`:`${foe.dog} ${fast} на ${gap(foe.ticks)}. Вызовите на реванш!`,prize||'На сегодня награды за дуэли собраны','К списку',lobby)};
 // ---------- Список ----------
+const solo=()=>start({kind:'solo',seed:1+Math.floor(Math.random()*2147483000)});
 const day=()=>start({kind:'day',seed:L.day.seed,ghost:L.day.ghost});
 const render=()=>{const f=L.friends,o=[];
- for(const c of L.calls)o.push(`<section class="card call"><div><h2>${esc(c.dog)} зовёт на забег</h2><p class="mute">${esc(c.owner)}. Время ${sec(c.ticks)}, попробуйте быстрее.</p></div><button data-open="${c.id}">Принять вызов</button></section>`);
- for(const d of L.done.filter(d=>d.fresh))o.push(`<section class="card call"><h2>${d.mine<d.theirs?'Вы победили: '+esc(d.dog):d.mine>d.theirs?esc(d.dog)+' быстрее':'Ничья: '+esc(d.dog)}</h2><p class="mute">Вы ${sec(d.mine)}, ${esc(d.dog)} ${sec(d.theirs)}. Награда уже в питомнике.</p></section>`);
- o.push(`<section class="card"><div><h2>Трасса дня</h2><p class="mute">Одна на всех, завтра будет новая. ${L.day.best?'Ваш рекорд: '+sec(L.day.best)+'.':'Первый забег: +60 вкусняшек.'}</p></div>${L.day.top.length?`<ol>${L.day.top.map((p,i)=>`<li class="${p.me?'me':''}"><span>${i+1}. ${esc(p.dog)}${p.me?' (вы)':''}</span><span>${sec(p.ticks)}</span></li>`).join('')}</ol>`:'<p class="mute">Сегодня ещё никто не бежал.</p>'}<button class="go" data-day>Бежать</button></section>`);
- o.push(`<section class="card"><div><h2>Вызвать друга</h2><p class="mute">Бегите первым, друг побежит против вас когда удобно. Победителю больше вкусняшек, второму тоже достанется.</p></div>${f.map(p=>{const called=L.calls.some(c=>c.dog===p.dog&&c.owner===p.owner);return `<div class="row">${face(p.breed)}<div><b>${esc(p.dog)}</b><span class="mute">${p.breed?`Счёт ${p.wins}:${p.losses}`:'Пока без питомника'}</span></div><button data-new="${p.id}" ${p.sent||called||!p.breed?'disabled':''}>${p.sent?'Ждём ответа':called?'Вызов выше':'Вызвать'}</button></div>`}).join('')||'<p>Друзей пока нет. Найдите пару, и сможете бегать наперегонки.</p><a class="btn" href="index.html">Найти друзей</a>'}</section>`);
- const old=L.done.filter(d=>!d.fresh);if(old.length)o.push(`<section class="card"><h2>Прошлые дуэли</h2><ol>${old.map(d=>`<li><span>${d.mine<d.theirs?'Победа':d.mine>d.theirs?'Уступили':'Ничья'}: ${esc(d.dog)}</span><span>${sec(d.mine)} и ${sec(d.theirs)}</span></li>`).join('')}</ol></section>`);
+ for(const c of L.calls)o.push(`<section class="card call"><div><h2>${esc(c.dog)} ${TUG?'тянет канат':'зовёт на гонку'}</h2><p class="mute">${esc(c.owner)}. ${TUG?`Там ${res(c.ticks)}, потяните сильнее.`:`Время ${sec(c.ticks)}, попробуйте быстрее.`}</p></div><button data-open="${c.id}">Принять вызов</button></section>`);
+ for(const d of L.done.filter(d=>d.fresh))o.push(`<section class="card call"><h2>${d.mine<d.theirs?'Вы победили: '+esc(d.dog):d.mine>d.theirs?esc(d.dog)+(TUG?' сильнее':' быстрее'):'Ничья: '+esc(d.dog)}</h2><p class="mute">Вы ${TUG?1000-d.mine:sec(d.mine)}, ${esc(d.dog)} ${TUG?1000-d.theirs:sec(d.theirs)}. Награда уже в питомнике.</p></section>`);
+ if(TUG)o.push('<section class="card"><div><h2>Потянуть с соседом</h2><p class="mute">Касайтесь экрана в такт: чем точнее, тем сильнее рывок. Просто часто жать не поможет. Первая игра за день: +40 вкусняшек.</p></div><button class="go" data-solo>Тянуть</button></section>');else o.push(`<section class="card"><div><h2>Трасса дня</h2><p class="mute">Одна на всех, завтра будет новая. ${L.day.best?'Ваш рекорд: '+sec(L.day.best)+'.':'Первый забег: +60 вкусняшек.'}</p></div>${L.day.top.length?`<ol>${L.day.top.map((p,i)=>`<li class="${p.me?'me':''}"><span>${i+1}. ${esc(p.dog)}${p.me?' (вы)':''}</span><span>${sec(p.ticks)}</span></li>`).join('')}</ol>`:'<p class="mute">Сегодня ещё никто не бежал.</p>'}<button class="go" data-day>Бежать</button></section>`);
+ o.push(`<section class="card"><div><h2>Вызвать друга</h2><p class="mute">${TUG?'Тяните первым, друг ответит когда удобно.':'Бегите первым, друг побежит против вас когда удобно.'} Победителю больше вкусняшек, второму тоже достанется.</p></div>${f.map(p=>{const called=L.calls.some(c=>c.dog===p.dog&&c.owner===p.owner);return `<div class="row">${face(p.breed)}<div><b>${esc(p.dog)}</b><span class="mute">${p.breed?`Счёт ${p.wins}:${p.losses}`:'Пока без питомника'}</span></div><button data-new="${p.id}" ${p.sent||called||!p.breed?'disabled':''}>${p.sent?'Ждём ответа':called?'Вызов выше':'Вызвать'}</button></div>`}).join('')||'<p>Друзей пока нет. Найдите пару, и сможете играть вместе.</p><a class="btn" href="index.html">Найти друзей</a>'}</section>`);
+ const old=L.done.filter(d=>!d.fresh);if(old.length)o.push(`<section class="card"><h2>Прошлые дуэли</h2><ol>${old.map(d=>`<li><span>${d.mine<d.theirs?'Победа':d.mine>d.theirs?'Уступили':'Ничья'}: ${esc(d.dog)}</span><span>${TUG?`${1000-d.mine}:${1000-d.theirs}`:`${sec(d.mine)} и ${sec(d.theirs)}`}</span></li>`).join('')}</ol></section>`);
  $('list').innerHTML=o.join('')};
 const note=(t,p,href,b)=>$('list').innerHTML=`<section class="card"><h2>${t}</h2><p>${p}</p>${href?`<a class="btn go" href="${href}">${b}</a>`:''}</section>`;
-const load=async()=>{try{L=await call('r_list');if(!L)return note('Нужна анкета','Заполните анкету или войдите, и можно бежать.','index.html','Открыть анкету');if(!L.breed)return note('Нужна собака','Выберите породу в питомнике, она и побежит.','pitomnik.html','В питомник');render()}catch(e){console.error(e);note(e?.code==='PGRST202'?'Дорожку ещё строят':'Нет связи',e?.code==='PGRST202'?'База пока не готова, загляните позже.':'Проверьте интернет и обновите страницу.')}};
-$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if('day'in b.dataset)return day();b.disabled=true;try{if(b.dataset.open){const r=await call('r_open',{race:b.dataset.open});if(!r)return load();start({kind:'answer',...r})}else if(b.dataset.new){const p=L.friends.find(x=>x.id===b.dataset.new),r=await call('r_new',{friend:p.id});start({kind:'new',id:r.id,seed:r.seed,friend:p.dog})}}catch(x){console.error(x);b.disabled=false;let m=b.parentElement.nextElementSibling;if(!m?.matches('.err')){m=document.createElement('p');m.className='err';m.setAttribute('role','alert');b.parentElement.after(m)}m.textContent=why(x)}};
-(async()=>{try{if(!window.supabase)throw 0;sb=window.supabase.createClient(CFG.url,CFG.key);const g=await sb.auth.getSession();if(!g.data?.session)return note('Нужна анкета','Заполните анкету или войдите, и можно бежать.','index.html','Открыть анкету');await load()}catch(e){console.error(e);note('Нет связи','Проверьте интернет и обновите страницу.')}})();
+const load=async()=>{try{L=await call('r_list',{game:kind});if(!L)return note('Нужна анкета','Заполните анкету или войдите, и можно играть.','index.html','Открыть анкету');if(!L.breed)return note('Нужна собака','Выберите породу в питомнике, она и будет играть.','pitomnik.html','В питомник');render()}catch(e){console.error(e);note(e?.code==='PGRST202'?'Дорожку ещё строят':'Нет связи',e?.code==='PGRST202'?'База пока не готова, загляните позже.':'Проверьте интернет и обновите страницу.')}};
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if('day'in b.dataset)return day();if('solo'in b.dataset)return solo();b.disabled=true;try{if(b.dataset.open){const r=await call('r_open',{race:b.dataset.open});if(!r)return load();start({kind:'answer',...r})}else if(b.dataset.new){const p=L.friends.find(x=>x.id===b.dataset.new),r=await call('r_new',{friend:p.id,game:kind});start({kind:'new',id:r.id,seed:r.seed,friend:p.dog})}}catch(x){console.error(x);b.disabled=false;let m=b.parentElement.nextElementSibling;if(!m?.matches('.err')){m=document.createElement('p');m.className='err';m.setAttribute('role','alert');b.parentElement.after(m)}m.textContent=why(x)}};
+(async()=>{try{if(!window.supabase)throw 0;sb=window.supabase.createClient(CFG.url,CFG.key);const g=await sb.auth.getSession();if(!g.data?.session)return note('Нужна анкета','Заполните анкету или войдите, и можно играть.','index.html','Открыть анкету');await load()}catch(e){console.error(e);note('Нет связи','Проверьте интернет и обновите страницу.')}})();
 }
 </script>
 </body>
