@@ -59,10 +59,10 @@ dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);paddi
 <dialog id="med" aria-labelledby="mdt"><div class="sh"><h2 id="mdt">Награды</h2><b id="mdn"></b><button id="mshut" aria-label="Закрыть медали">×</button></div><div class="tabs" id="mtabs"></div><p id="medsum"></p><div id="medals"></div></dialog>
 <dialog id="fig" aria-labelledby="fgn"><div id="fgbox"></div><p class="mute" id="fgr"></p><h2 id="fgn"></h2><p id="fga"></p><h3 id="fgh">История</h3><p id="fgt"></p><button class="go" id="fgx">На полку</button></dialog>
 <dialog id="rules"><form method="dialog"><h2>Перед прогулкой</h2>
-<p>Идите пешком. За собакой тянется линия. Замкните петлю, и всё внутри станет вашим. За зоомагазин внутри петли дают больше косточек и медаль. А иногда на пути попадаются статуэтки собак.</p>
+<p>Идите пешком. За собакой тянется линия. Замкните петлю, и всё внутри станет вашим. Не замкнули, не беда: сам путь тоже ваш. За зоомагазин внутри петли дают больше косточек и медаль. А иногда на пути попадаются статуэтки собак.</p>
 <p><b>К морю нельзя.</b> Берег и пляжи Одесской области закрыты, поэтому в игре их нет. Затемнённые места внутри пунктира тоже не захватываются.</p>
 <p><b>Тревога:</b> сразу в укрытие, игра подождёт. Не ходите за петлёй по дорогам, дворам за забором и рядом с военными.</p>
-<p>Держите экран включённым, но смотрите на дорогу и на собаку. Устала собака, значит, хватит.</p>
+<p><b>Телефон можно убрать.</b> Доставайте его на каждом повороте и ждите пару секунд, пока появится точка. Между точками игра проведёт прямую. С включённым экраном линия точнее.</p><p>Смотрите на дорогу и на собаку. Устала собака, значит, хватит.</p>
 <button class="go" value="ok">Понятно, идём</button><button value="no">Не сейчас</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="vid.js?v=4"></script>
@@ -81,12 +81,12 @@ const dist=(a,b)=>Math.hypot((a[1]-b[1])*76700,(a[0]-b[0])*111200);
 const length=t=>t.reduce((s,p,i)=>i?s+dist(p,t[i-1]):0,0);
 const cellsOf=t=>{const o=[];let l='';const add=(la,lo)=>{const c=cell(la,lo),k=c+'';if(k!==l){o.push(c);l=k}};t.forEach((p,i)=>{if(!i)return add(p[0],p[1]);const q=t[i-1],m=Math.max(1,Math.ceil(dist(p,q)/5));for(let j=1;j<=m;j++)add(q[0]+(p[0]-q[0])*j/m,q[1]+(p[1]-q[1])*j/m)});return o};
 // Flood from outside; whatever the trail and own land keep dry is captured.
-const enclosed=(t,mine)=>{if(t.length<6||length(t)<100)return null;
-const xs=cellsOf(dist(t[0],t.at(-1))<=25?[...t,t[0]]:t);let x0=1e9,x1=-1,y0=1e9,y1=-1;const box=(x,y)=>{x0=Math.min(x0,x-1);x1=Math.max(x1,x+1);y0=Math.min(y0,y-1);y1=Math.max(y1,y+1)};
+const enclosed=(t,mine,least=4)=>{if(t.length<4||length(t)<100)return null;
+const xs=cellsOf(dist(t[0],t.at(-1))<=45?[...t,t[0]]:t);let x0=1e9,x1=-1,y0=1e9,y1=-1;const box=(x,y)=>{x0=Math.min(x0,x-1);x1=Math.max(x1,x+1);y0=Math.min(y0,y-1);y1=Math.max(y1,y+1)};
 xs.forEach(c=>box(...c));const L=[x0-150,x1+150,y0-150,y1+150];for(const k of mine){const x=kx(k),y=ky(k);if(x>=L[0]&&x<=L[1]&&y>=L[2]&&y<=L[3])box(x,y)}
 const w=x1-x0+1,h=y1-y0+1,g=new Uint8Array(w*h);for(const k of mine){const x=kx(k),y=ky(k);if(x>x0&&x<x1&&y>y0&&y<y1)g[(y-y0)*w+x-x0]=2}xs.forEach(([x,y])=>g[(y-y0)*w+x-x0]=1);
 const flood=(s,v)=>{const st=[s];let n=0;while(st.length){const c=st.pop(),x=c%w,y=(c-x)/w;for(const[a,b]of[[x+1,y],[x-1,y],[x,y+1],[x,y-1]])if(a>=0&&a<w&&b>=0&&b<h&&!g[b*w+a]){g[b*w+a]=v;n++;st.push(b*w+a)}}return n};
-g[0]=3;flood(0,3);let n=0;xs.forEach(([x,y])=>n+=flood((y-y0)*w+x-x0,4));if(n<4)return null;
+g[0]=3;flood(0,3);let n=0;xs.forEach(([x,y])=>n+=flood((y-y0)*w+x-x0,4));if(n<least)return null;
 const out=[];g.forEach((v,i)=>{if(v===1||v===4)out.push(K(i%w+x0,Math.floor(i/w)+y0))});return out};
 /* ---------- smooth outlines ---------- */
 const TAU=Math.PI*2,wx=lo=>(lo+180)/360,wy=la=>{const s=Math.sin(la*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)};
@@ -144,7 +144,7 @@ if(f?.complete&&f.naturalWidth){c.save();c.beginPath();c.moveTo(x-r*2,y-r*2);c.l
 const PET=.3,inShop=(p,q)=>p.set.has(K(...cell(q.lat,q.lon))),shops=()=>(demo||S)?.shops||[],holder=q=>(demo||S).players.find(p=>inShop(p,q)),rateOf=p=>p.set.size*.002+shops().filter(q=>inShop(p,q)).length*PET;
 const pins={},shopArt=(q,h)=>{const c=h?colOf(h):{a:'#FF5A4E',f:'#8E1F1A'},k=q.icon+c.a+!!h;return pins[k]??=(()=>{const i=new Image();i.onload=()=>dirty=true;i.src='data:image/svg+xml,'+encodeURIComponent(ART.shop(q.icon,c.a,c.f,!!h));return i})()};
 // little shops: they breathe, a captured one tosses coins
-const drawShops=()=>{if(!ART.shop)return;const s=V.z<13.4?30:V.z<14.4?40:V.z<15.4?54:70,now=calm.matches?0:Date.now()/1000;const list=shops().map(q=>[q,...ll([q.lat,q.lon])]).filter(([,x,y])=>x>-60&&y>-60&&x<W+60&&y<H+80).sort((a,b)=>a[2]-b[2]);
+const drawShops=()=>{if(!ART.shop)return;const s=V.z<13.4?22:V.z<14.4?34:V.z<15.4?54:70,now=calm.matches?0:Date.now()/1000;const list=shops().map(q=>[q,...ll([q.lat,q.lon])]).filter(([,x,y])=>x>-60&&y>-60&&x<W+60&&y<H+80).sort((a,b)=>a[2]-b[2]);
 for(const[q,x,y]of list){const h=holder(q),i=shopArt(q,h),b=1+.035*Math.sin(now*2.6+q.lat*9e3);
 ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+s*.36,s*.42,s*.11,0,0,TAU);ctx.fill();if(i.complete&&i.naturalWidth)ctx.drawImage(i,x-s/2/b,y+s*.4-s*1.1*b,s/b,s*1.1*b);
 if(h&&s>39&&now)for(let k=0;k<2;k++){const t=(now*.55+k*.5+q.lon*777)%1,cx=x+(k?1:-1)*s*.3,cy=y-s*.35-t*s*.55;ctx.globalAlpha=Math.min(1,(1-t)*2.2);ctx.fillStyle='#B57A08';ctx.beginPath();ctx.ellipse(cx,cy+1,s*.075,s*.085,0,0,TAU);ctx.fill();ctx.fillStyle='#FFD452';ctx.beginPath();ctx.ellipse(cx,cy,s*.075*Math.abs(Math.cos(t*7))+1,s*.08,0,0,TAU);ctx.fill();ctx.globalAlpha=1}
@@ -185,7 +185,7 @@ $('game').hidden=!me;$('gate').hidden=!!me;if(!me)return;
 const n=me.set.size,rate=rateOf(me);$('bones').textContent=((me.bones||0)+rate*(Date.now()-(demo?demo.at:at))/1000).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
 $('rate').textContent='+'+rate.toFixed(2).replace('.',',')+' в секунду';$('area').textContent='Ваша земля: '+ha(n*100);
 $('walk').textContent=demo?'Закончить показ':walking?'Закончить прогулку':w.open?'Идём захватывать':'Откроется через '+hms(w.left);$('walk').disabled=!demo&&!walking&&!w.open;$('walk').style.opacity=$('walk').disabled?.55:1;$('demo').hidden=!!demo||walking;$('open').hidden=$('mopen').hidden=!!demo;if($('shop').open)till();
-$('msg').textContent=note||(walking?'Замкните петлю или вернитесь на свою землю.':w.open?'Сделайте круг, и всё внутри станет вашим.':'Земля сейчас заморожена, но косточки за неё капают.');
+$('msg').textContent=note||(walking?`Пройдено ${Math.round(length(trail))} м. Замкните петлю или просто закончите, путь тоже ваш.`:w.open?'Сделайте круг, и всё внутри станет вашим.':'Земля сейчас заморожена, но косточки за неё капают.');
 if(st.reset){const m=Math.max(0,Math.floor((st.reset-Date.now()-skew)/6e4));$('reset').textContent=`Карта обнулится в воскресенье в 21:00, через ${Math.floor(m/1440)} д ${Math.floor(m/60)%24} ч. Косточки, медали и статуэтки останутся.`}
 $('home').textContent=getHome()?'Дом скрыт. Показывать снова':'Я дома: не записывать рядом'};
 const board=()=>{$('board').innerHTML=(demo||S).players.map(p=>`<div class="pl"><i style="background:${colOf(p).f};border-color:${colOf(p).a}"></i><span>${esc(p.dog)}${p.owner?' и '+esc(p.owner):''}${p.me?' (вы)':''}${p.found?`<small class="mute" style="display:block;font-weight:400">Статуэток: ${p.found}</small>`:''}</span>${ha(p.set.size*100)}</div>`).join('')};
@@ -203,26 +203,41 @@ catch(e){console.error(e);gate(e?.code==='PGRST202'?'Игра ещё настр�
 $('join').onsubmit=async e=>{e.preventDefault();const r=await sb.rpc('g_join',{room_code:$('code').value});if(r.error)return $('gp').textContent=why(r.error)||'Нет связи. Попробуйте ещё раз.';enter()};
 let sure=0;$('leave').onclick=async()=>{if(Date.now()-sure>5000){sure=Date.now();return say('Земля и косточки пропадут, покупки, медали и статуэтки останутся. Нажмите ещё раз, чтобы выйти.')}stop();const r=await sb.rpc('g_leave');if(r.error)return say('Нет связи. Попробуйте ещё раз.');note='';enter()};
 /* ---------- walking ---------- */
-const TR='ryadom.trail',keep=()=>{try{trail.length?localStorage.setItem(TR,JSON.stringify(trail)):localStorage.removeItem(TR)}catch{}};
-const resume=()=>{try{const t=JSON.parse(localStorage.getItem(TR)||'[]');if(Array.isArray(t)&&t.length>1&&Date.now()-t.at(-1)[2]<18e4&&win().open){trail=t;note='Прогулка прервалась. Нажмите кнопку, чтобы продолжить.'}else localStorage.removeItem(TR)}catch{}paint();dirty=true};
+// The line is never thrown away: bad fixes are skipped, gaps are bridged, a reload picks it up.
+const TR='ryadom.trail',ON='ryadom.walk',keep=()=>{try{trail.length?localStorage.setItem(TR,JSON.stringify(trail)):localStorage.removeItem(TR);walking?localStorage.setItem(ON,'1'):localStorage.removeItem(ON)}catch{}};
+let seen=0,heard=0,soft=false,woke=false;const hint=t=>{soft=true;say(t)},calmNote=()=>{if(soft){soft=false;note=''}};
+const resume=()=>{try{const t=JSON.parse(localStorage.getItem(TR)||'[]'),on=localStorage.getItem(ON);if(!trail.length&&!walking&&Array.isArray(t)&&t.length&&Date.now()-t.at(-1)[2]<108e5&&win().open){trail=t;if(on)begin();else note='Ваша линия сохранена. Нажмите кнопку, чтобы продолжить.'}else if(!trail.length)localStorage.removeItem(TR)}catch{}paint();dirty=true};
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
-const stop=(t='')=>{walking=false;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;lock?.release?.();lock=null;trail=[];keep();note=t;paint();dirty=true};
-const send=async()=>{if(sending||trail.length<6)return;const mine=S.players.find(p=>p.me).set;if(!enclosed(trail,mine))return;sending=true;const part=trail.slice(),r=await sb.rpc('g_capture',{path:part.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),Math.round(p[2]+skew)])});
-const text=why(r.error);if(!r.error||text){trail=trail.slice(part.length-1);keep()}
-if(!r.error){const w=r.data.shops||[];note='Петля замкнута: +'+ha(Math.max(0,r.data.gained))+(w.length?`. ${w.join(', ')}: ваш! Награда +${num(w.length*1e4)} косточек.`:'. Идём дальше!');navigator.vibrate?.(200);try{await load()}catch{}if(r.data.find)reveal(r.data.find,true)}else note=text||'Связи нет, петля сохранена. Отправим, когда появится.';if(r.error&&!text)failed=Date.now();sending=false;paint();dirty=true};
-const fix=g=>{const c=g.coords,p=[c.latitude,c.longitude,Date.now()];if(c.accuracy>35){if(!trail.length)say('Ловим спутники. Выйдите на открытое место.');return}
-if(note.startsWith('Ловим'))note='';pos=p;if(follow)center(p);dirty=true;if(!walking)return;
-if(!win().open)return stop('Время захвата вышло. Земля заморожена, косточки капают.');
-const h=getHome();if(h&&dist(h,p)<150){if(trail.length){trail=[];keep()}return say('Рядом с домом линия не пишется.')}
-if(!inZone(p,S.zone)){if(trail.length){trail=[];keep()}return say('Вы за границей игры. Вернитесь внутрь пунктира.')}
-const l=trail.at(-1);if(l){const d=dist(l,p),s=(p[2]-l[2])/1000;if(d<4)return;if(d>110||(d>28&&d>s*5.5)){trail=[p];keep();return say('Сигнал прыгнул, линия началась заново.')}}
-if(/домом|границей|прыгнул/.test(note)&&trail.length>3)note='';trail.push(p);if(trail.length>2900)trail.shift();keep();paint();if(Date.now()-failed>15000)send()};
-const begin=()=>{if(!navigator.geolocation)return say('В этом браузере нет определения места');walking=true;follow=true;note='Ловим спутники…';V.z=Math.max(V.z,16);awake();
-watch=navigator.geolocation.watchPosition(fix,e=>{if(e.code===1)stop('Разрешите доступ к месту в настройках браузера и попробуйте снова.');else say('Ловим спутники. Выйдите на открытое место.')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});paint();dirty=true};
-$('walk').onclick=()=>{if(demo)return endDemo();if(walking)return stop('Прогулка закончена. Незамкнутая линия не считается.');
-let day='';try{day=localStorage.getItem('ryadom.rules')}catch{}if(day===new Date().toDateString())return begin();$('rules').returnValue='';$('rules').showModal()};
-$('rules').onclose=()=>{if($('rules').returnValue!=='ok')return;try{localStorage.setItem('ryadom.rules',new Date().toDateString())}catch{}begin()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(walking){awake();if(trail.length&&Date.now()-trail.at(-1)[2]>9e4)say('Пока экран был выключен, линия не писалась.')}if(S)load().then(paint).catch(()=>{})});
+const quiet=()=>{if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null};
+const halt=t=>{walking=false;quiet();lock?.release?.();lock=null;soft=false;note=t;keep();paint();dirty=true};
+const stop=(t='')=>{trail=[];halt(t)};
+const pack=t=>t.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),Math.round(p[2]+skew)]);
+// The loop is closed when the line meets its start, itself or own land; GPS drift of 30 m is forgiven.
+const closing=()=>{const mine=S.players.find(p=>p.me).set,l=trail.at(-1);if(enclosed(trail,mine,25))return trail;
+let way=0,near=null;for(let i=trail.length-1;i>0;i--){way+=dist(trail[i],trail[i-1]);if(way>150&&dist(trail[i-1],l)<30)near=trail[i-1]}
+if(!near){const[cx,cy]=cell(l[0],l[1]);let m=31;for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++)if(mine.has(K(cx+x,cy+y))){const q=[46.42+(cy+y+.5)/11120,30.70+(cx+x+.5)/7670],d=dist(q,l);if(d<m){m=d;near=q}}}
+if(!near)return null;const t=[...trail,[near[0],near[1],l[2]+6000]];return t.at(-1)[2]<=Date.now()+6e4&&enclosed(t,mine,25)?t:null};
+const won=async(d,t)=>{const w=d.shops||[];note=t+': +'+ha(Math.max(0,d.gained))+(w.length?`. ${w.join(', ')}: ваш! Награда +${num(w.length*1e4)} косточек.`:'.');soft=false;navigator.vibrate?.(200);try{await load()}catch{}if(d.find)reveal(d.find,true)};
+const send=async()=>{if(sending||trail.length<4)return;const t=closing();if(!t)return;sending=true;const n=trail.length;let r;try{r=await sb.rpc('g_capture',{path:pack(t)})}catch(e){r={error:e}}
+if(!r.error){trail=trail.slice(n-1);keep();await won(r.data,'Петля замкнута')}else{failed=Date.now();note=why(r.error)||'Связи нет, петля сохранена. Отправим, когда появится.'}sending=false;paint();dirty=true};
+const finish=async(t='Прогулка закончена')=>{if(sending)return;if(trail.length<2||length(trail)<100)return stop(t+'.');sending=true;halt('Сохраняем прогулку…');const way=closing()||trail;let r;try{r=await sb.rpc('g_capture',{path:pack(way),finish:true})}catch(e){r={error:e}}
+if(!r.error){trail=[];keep();await won(r.data,t)}else{const x=why(r.error);if(x)trail=[];note=x||'Связи нет. Линия сохранена, нажмите кнопку и закончите прогулку ещё раз.';keep()}sending=false;paint();dirty=true};
+const fix=g=>{heard=Date.now();const c=g.coords,p=[c.latitude,c.longitude,Date.now()];if(c.accuracy>50)return void hint('Слабый сигнал. Линия на месте, продолжим, как только он появится.');
+pos=p;if(follow)center(p);dirty=true;if(!walking)return;
+const h=getHome();if(h&&dist(h,p)<150)return hint('Рядом с домом линия не пишется. Отойдите, и она продолжится.');
+if(!inZone(p,S.zone))return hint('Вы за границей игры. Вернитесь внутрь пунктира, линия подождёт.');
+const l=trail.at(-1);if(l){const d=dist(l,p),s=(p[2]-seen)/1000;if(d<6){seen=p[2];if(woke){woke=false;hint('Место поймали. Можно убрать телефон.')}else calmNote();return paint()}
+if((d>28&&d>s*4)||(d>110&&d>(p[2]-l[2])/1000*2.8))return hint('GPS скачет, эту точку пропустили. Линия на месте.');
+if(d>800){if(!sending){hint('Слишком далеко от прошлой точки. Прошлый путь засчитываем, начинаем новый.');const old=trail;trail=[p];seen=p[2];keep();if(old.length>1&&length(old)>=100)sb.rpc('g_capture',{path:pack(old),finish:true}).then(r=>r.error||won(r.data,'Прошлый путь ваш')).catch(()=>{})}return}}
+seen=p[2];trail.push(p);if(trail.length>1500)trail=trail.filter((_,i)=>i>900||i%2===0);if(woke){woke=false;hint('Точка поставлена, линия продолжена. Можно убрать телефон.')}else calmNote();keep();paint();if(Date.now()-failed>30000)send()};
+const listen=()=>{quiet();heard=Date.now();watch=navigator.geolocation.watchPosition(fix,e=>{if(e.code===1)halt('Разрешите доступ к месту в настройках браузера и попробуйте снова. Линия сохранена.');else hint('Ловим спутники. Выйдите на открытое место, линия подождёт.')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})};
+const begin=()=>{if(!navigator.geolocation)return say('В этом браузере нет определения места');walking=true;follow=true;seen=trail.at(-1)?.[2]||0;woke=!!trail.length;hint(trail.length?'Продолжаем, линия на месте. Ловим спутники…':'Ловим спутники…');V.z=Math.max(V.z,16);awake();listen();keep();paint();dirty=true};
+// Safari may silently stop sending fixes: ask again if it has been quiet for 25 seconds.
+setInterval(()=>{if(walking&&!document.hidden&&Date.now()-heard>25000)listen()},5000);
+$('walk').onclick=()=>{if(demo)return endDemo();if(walking)return finish();
+let day='';try{day=localStorage.getItem('ryadom.rules2')}catch{}if(day===new Date().toDateString())return begin();$('rules').returnValue='';$('rules').showModal()};
+$('rules').onclose=()=>{if($('rules').returnValue!=='ok')return;try{localStorage.setItem('ryadom.rules2',new Date().toDateString())}catch{}begin()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(walking){woke=true;awake();hint('Ловим место, подождите пару секунд…');listen()}if(S)load().then(paint).catch(()=>{})});
 /* ---------- shop ---------- */
 const SLOT={suit:'Костюмы',color:'Цвет',pattern:'Узор',trail:'След'};let slot='suit',pick=null,busy=false,told='';
 const mine=()=>S.players.find(p=>p.me),purse=()=>(mine().bones||0)+rateOf(mine())*(Date.now()-at)/1000,num=n=>Math.floor(n).toLocaleString('ru-RU');
@@ -254,7 +269,7 @@ const LV=['','Бронза','Серебро','Золото'],levelOf=h=>h==null?
 let prize='medals';const FG=()=>Object.keys(ART.fig||{});
 const awards=()=>{const m=mine(),got=S.shops.map(q=>{let h=S.medals[q.id];if(h!=null&&inShop(m,q))h+=(Date.now()-at)/1000;return{q,h,l:levelOf(h)}}).sort((a,b)=>b.l-a.l||a.q.id-b.q.id),figs=FG(),n=figs.filter(k=>S.finds[k]).length;
 $('mtabs').innerHTML=[['medals','Медали'],['figs','Статуэтки']].map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===prize}">${v}</button>`).join('');
-if(prize==='figs'){$('mdn').textContent=n+' из '+figs.length;$('medsum').textContent=n?'Попадаются случайно, когда замыкаете петлю. В новых местах шанс выше. Нажмите на находку, чтобы прочитать о породе.':'Где-то в городе спрятаны статуэтки собак. Первая ждёт вас на первой же петле!';
+if(prize==='figs'){$('mdn').textContent=n+' из '+figs.length;$('medsum').textContent=n?'Попадаются случайно на прогулках. В новых местах шанс выше. Нажмите на находку, чтобы прочитать о породе.':'Где-то в городе спрятаны статуэтки собак. Первая ждёт вас на первой же прогулке!';
 $('medals').innerHTML=figs.sort((a,b)=>!!S.finds[b]-!!S.finds[a]||ART.fig[a].r-ART.fig[b].r).map(k=>{const f=ART.fig[k],on=S.finds[k];return `<button class="md" data-f="${k}" ${on?'':'disabled'}>${ART.figure(k,!!on)}${on?esc(f.name):'Не найдена'}<small class="${on?'on':''}">${ART.rar[f.r]}</small></button>`}).join('');return}
 $('mdn').textContent=got.filter(g=>g.l).length+' из '+got.length;$('medsum').textContent='Обведите зоомагазин петлёй и получите бронзу и 10 000 косточек. Продержите его сутки, будет серебро, трое суток, будет золото. Дни складываются, медали остаются навсегда.';
 $('medals').innerHTML=ART.medal?got.map(({q,h,l})=>{const w=holder(q);return `<button class="md" data-q="${q.id}">${ART.medal(q.id,q.icon,l)}${esc(q.medal)}<small>${esc(q.name)}</small><small class="${l?'on':''}">${l?LV[l]:w?'Держит '+esc(w.dog):'Ничей'}</small>${l&&l<3?`<small>${w?.me?'':'Верните магазин: '}до ${l===1?'серебра':'золота'} ${dur((l===1?86400:259200)-h)}</small>`:''}</button>`}).join('')||'<p class="mute">Зоомагазины ещё настраиваются.</p>':''};
@@ -278,7 +293,7 @@ const endDemo=()=>{clearInterval(demo.timer);demo=null;note='';paint();size()};
 $('demo').onclick=$('demo2').onclick=play;
 /* ---------- start ---------- */
 addEventListener('resize',size);new ResizeObserver(size).observe($('map'));size();loop();paint();
-setInterval(()=>{paint();if(walking&&!win().open)stop('Время захвата вышло. Земля заморожена, косточки капают.')},1000);
+setInterval(()=>{paint();if(walking&&!sending){const w=win();if(!w.open)stop('Время захвата вышло. Земля заморожена, косточки капают.');else if(w.left<40)finish('Время захвата вышло')}},1000);
 setInterval(()=>{if(S&&!document.hidden&&!sending)load().then(paint).catch(()=>{})},20000);
 (async()=>{if(!window.supabase)return gate('Нет связи','Проверьте интернет и обновите страницу.');
 try{sb=window.supabase.createClient(CFG.url,CFG.key);const g=await sb.auth.getSession();if(!g.data?.session)return gate('Нужна анкета','Войдите в «Рядом» или заполните анкету, потом вернитесь сюда.',{login:1});await enter()}catch(e){console.error(e);gate('Нет связи','Проверьте интернет и обновите страницу.')}})();
