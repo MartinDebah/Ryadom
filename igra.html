@@ -65,7 +65,9 @@ dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);paddi
 <p><b>Телефон можно убрать.</b> Доставайте его на каждом повороте и ждите пару секунд, пока появится точка. Между точками игра проведёт прямую. С включённым экраном линия точнее.</p><p>Смотрите на дорогу и на собаку. Устала собака, значит, хватит.</p>
 <button class="go" value="ok">Понятно, идём</button><button value="no">Не сейчас</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="vid.js?v=8"></script>
+<script src="porody.js?v=9"></script>
+<script src="risunok.js?v=9"></script>
+<script src="vid.js?v=9"></script>
 <script>
 {
 const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JYsGDjfzDcQDbmW7ADsQKg_gunNi7YG'};
@@ -125,7 +127,7 @@ for(const[k,i]of imgs)if(!seen.has(k)){i.remove();imgs.delete(k)}};
 const line=(l,close)=>{ctx.beginPath();l.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(close)ctx.closePath()};
 /* ---------- looks: everything drawn lives in vid.js ---------- */
 const ART={suit:{},color:{},pattern:{},trail:{},...window.ART},faces={},tilesP={};
-const face=p=>{const k=[p.pet||'',p.look?.suit||''].join();if(!ART.pet)return null;return faces[k]??=(()=>{const i=new Image();i.onload=()=>{dirty=true;if($('shop').open)fitting()};i.src='data:image/svg+xml,'+encodeURIComponent(ART.pet(p.pet,p.look?.suit));return i})()};
+const face=p=>{const k=[p.pet||'',p.look?.suit||''].join();if(!ART.pet)return null;return faces[k]??=(()=>{const i=new Image();i.onload=()=>{dirty=true;if($('shop').open)fitting()};i.src=ART.petURL(p.pet,p.look?.suit);return i})()};
 const colOf=p=>{const c=ART.color[p?.look?.color];if(c)return c;const[a,f]=COL[p?.color??0];return{a,b:a,f}};
 const paintOf=(c,col,x0,y0,x1,y1)=>{if(col.a===col.b)return col.a;const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,col.a);g.addColorStop(1,col.b);return g};
 const patternOf=(c,id,col,x,y)=>{const k=id+col;tilesP[k]??=(()=>{const t=document.createElement('canvas');t.width=t.height=96;const q=t.getContext('2d');q.scale(2,2);q.fillStyle=q.strokeStyle=col;ART.pattern[id].draw(q);return t})();const f=c.createPattern(tilesP[k],'repeat');f.setTransform(new DOMMatrix([.5,0,0,.5,x,y]));return f};
@@ -142,11 +144,11 @@ const dogAt=(c,x,y,r,p)=>{const col=colOf(p),f=face(p),k=r*2.5;c.beginPath();c.a
 if(f?.complete&&f.naturalWidth){c.save();c.beginPath();c.moveTo(x-r*2,y-r*2);c.lineTo(x+r*2,y-r*2);c.lineTo(x+r*2,y);c.lineTo(x+r,y);c.arc(x,y,r-1,0,Math.PI);c.lineTo(x-r*2,y);c.closePath();c.clip();if(p.look?.suit)c.drawImage(f,x-k/2,y-k*.56,k,k);else c.drawImage(f,x-r*1.1,y-r*1.15,r*2.2,r*2.2);c.restore()}};
 /* ---------- pet shops ---------- */
 const PET=.3,inShop=(p,q)=>p.set.has(K(...cell(q.lat,q.lon))),shops=()=>(demo||S)?.shops||[],holder=q=>(demo||S).players.find(p=>inShop(p,q)),rateOf=p=>p.set.size*.002+shops().filter(q=>inShop(p,q)).length*PET;
-const pins={},shopArt=(q,h)=>{const c=h?colOf(h):{a:'#FF5A4E',f:'#8E1F1A'},k=q.icon+c.a+!!h;return pins[k]??=(()=>{const i=new Image();i.onload=()=>dirty=true;i.src='data:image/svg+xml,'+encodeURIComponent(ART.shop(q.icon,c.a,c.f,!!h));return i})()};
+const pins={},shopArt=(q,h)=>{const c=h?colOf(h):{a:'#FF5A4E',f:'#8E1F1A'},k=q.icon+c.a+!!h;return pins[k]??=(()=>{const i=new Image();i.onload=()=>dirty=true;i.src=ART.shopURL(q.icon,c.a,c.f,!!h);return i})()};
 // little shops: they breathe, a captured one tosses coins
 // icons grow with the map: tiny over the whole city, full size on your street
 const sizeAt=(a,b)=>a+(b-a)*Math.max(0,Math.min(1,(V.z-13)/3.4))**1.15;
-const drawShops=()=>{if(!ART.shop)return;const s=sizeAt(14,64),now=calm.matches?0:Date.now()/1000;const list=shops().map(q=>[q,...ll([q.lat,q.lon])]).filter(([,x,y])=>x>-60&&y>-60&&x<W+60&&y<H+80).sort((a,b)=>a[2]-b[2]);
+const drawShops=()=>{if(!ART.shopURL)return;const s=sizeAt(14,64),now=calm.matches?0:Date.now()/1000;const list=shops().map(q=>[q,...ll([q.lat,q.lon])]).filter(([,x,y])=>x>-60&&y>-60&&x<W+60&&y<H+80).sort((a,b)=>a[2]-b[2]);
 for(const[q,x,y]of list){const h=holder(q),i=shopArt(q,h),b=1+.035*Math.sin(now*2.6+q.lat*9e3);
 ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+s*.36,s*.42,s*.11,0,0,TAU);ctx.fill();if(i.complete&&i.naturalWidth)ctx.drawImage(i,x-s/2/b,y+s*.4-s*1.1*b,s/b,s*1.1*b);
 if(h&&s>39&&now)for(let k=0;k<2;k++){const t=(now*.55+k*.5+q.lon*777)%1,cx=x+(k?1:-1)*s*.3,cy=y-s*.35-t*s*.55;ctx.globalAlpha=Math.min(1,(1-t)*2.2);ctx.fillStyle='#B57A08';ctx.beginPath();ctx.ellipse(cx,cy+1,s*.075,s*.085,0,0,TAU);ctx.fill();ctx.fillStyle='#FFD452';ctx.beginPath();ctx.ellipse(cx,cy,s*.075*Math.abs(Math.cos(t*7))+1,s*.08,0,0,TAU);ctx.fill();ctx.globalAlpha=1}
