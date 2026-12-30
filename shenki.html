@@ -6,13 +6,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@500;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#10231B;--card:#1B382C;--soft:#2C5142;--ink:#F3F7F1;--mute:#BFD0C6;--gold:#FFC83D;--go:#FF6B2C;--on:#16211B;--sky:#DCEBCB}
+:root{color-scheme:dark;--bg:#10231B;--card:#1B382C;--soft:#2C5142;--ink:#F3F7F1;--mute:#BFD0C6;--gold:#FFC83D;--go:#FF6B2C;--on:#16211B;--sky:#DCEBCB;--deep:#0B1A14}
 *{box-sizing:border-box;min-width:0}html{background:var(--bg)}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.4 Onest,system-ui,sans-serif}
 h1,h2,h3,p{margin:0}h1{font:700 26px/1.15 Unbounded,system-ui,sans-serif}h2{font:700 18px/1.25 Unbounded,system-ui,sans-serif}h3{font:700 16px/1.3 Onest,system-ui,sans-serif;overflow-wrap:anywhere}[hidden]{display:none!important}.mute{color:var(--mute);font-size:15px}
 button,.btn{min-height:46px;border:0;border-radius:16px;padding:10px 14px;background:var(--soft);color:var(--ink);font:600 16px/1.2 Onest,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;touch-action:manipulation}
 .go{background:var(--go);color:var(--on);min-height:56px;border-radius:20px;font:500 16px/1.2 Unbounded,system-ui,sans-serif;width:100%}.hot{background:var(--gold);color:var(--on)}button:disabled{background:var(--soft);color:var(--mute);cursor:default}:focus-visible{outline:3px solid #7CC4FF;outline-offset:2px}
-main{max-width:640px;margin:auto;padding:12px 12px 40px;display:grid;gap:14px}.top{display:flex;justify-content:space-between;gap:8px}.pill{min-height:46px;border-radius:23px;padding:0 16px;background:#0B1A14;font-weight:700;font-size:15px;display:inline-flex;align-items:center;color:var(--ink)}.gold{color:var(--gold)}
+main{max-width:640px;margin:auto;padding:16px 12px 40px;display:grid;gap:14px}#ban{position:relative;height:clamp(180px,52vw,320px);overflow:hidden;background:#8CC078}@media(min-width:760px){#ban{max-width:640px;margin:16px auto 0;border-radius:28px}}#bp,#bp svg{position:absolute;inset:0;width:100%;height:100%}.top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px}.pill{min-height:46px;border-radius:23px;padding:0 16px;background:#0B1A14;font-weight:700;font-size:15px;display:inline-flex;align-items:center;color:var(--ink)}.gold{color:var(--gold)}
 #tabs{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 12px;margin:0 -12px;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}#tabs button{flex:none;border-radius:23px;padding:0 15px}#tabs [aria-selected=true]{background:var(--ink);color:var(--on)}#tabs i{font-style:normal;color:var(--gold)}#tabs [aria-selected=true] i{color:#B4470F}
 #view{display:grid;gap:12px}.card{background:var(--card);border-radius:24px;padding:16px;display:grid;gap:12px}.call{background:var(--gold);color:var(--on)}.call .mute{color:#4A3A08}.call button{background:var(--on);color:var(--ink)}.call .btn2{background:none;border:2px solid var(--on);color:var(--on)}
 .pic{background:var(--sky);border-radius:18px;display:grid;place-items:end center;overflow:hidden;padding:8px 6px 6px}.pic svg{display:block;max-width:100%;width:auto;height:100%}.dark{background:#16302500;background:#163025}
@@ -26,19 +26,21 @@ label{display:block;font-weight:600}input{display:block;width:100%;min-height:52
 .play #sa{animation:ina 1.8s ease-out both,away .5s 2.3s forwards}.play #sb{animation:inb 1.8s ease-out both,away .5s 2.3s forwards}.play #sh{animation:heart 2.4s ease-in-out both}.play #sk{animation:pop .7s 2.5s cubic-bezier(.3,1.7,.5,1) both}
 @keyframes ina{from{transform:translateX(-120%)}}@keyframes inb{from{transform:translateX(120%)}}@keyframes away{to{opacity:0;transform:translateY(20px)}}@keyframes heart{0%,35%{transform:scale(0)}55%{transform:scale(1.2)}70%{transform:scale(.95)}85%{transform:scale(1.25)}100%{transform:scale(0)}}@keyframes pop{from{transform:scale(0)}}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;max-width:616px;margin:auto;background:#0B1A14;border:2px solid var(--gold);border-radius:18px;padding:14px 16px;font-weight:600}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+.wag{animation:wag .9s ease-in-out infinite alternate}@keyframes wag{from{transform:rotate(-5deg)}to{transform:rotate(8deg)}}.blink{animation:blink 4.6s infinite}@keyframes blink{0%,95%{opacity:0}96%,98.5%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-iteration-count:1!important;animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 </head>
 <body>
-<main><div class="top"><a class="pill" href="pitomnik.html" style="text-decoration:none">Питомник</a><span class="pill gold" id="purse" hidden></span></div><h1>Щенки</h1><div id="tabs" role="tablist" hidden></div><div id="view"><p class="mute">Зовём щенков…</p></div></main>
+<div id="ban"><div id="bp"></div><div class="top"><a class="pill" href="pitomnik.html" style="text-decoration:none">Питомник</a><span class="pill gold" id="purse" hidden></span></div></div>
+<main><h1>Щенки</h1><div id="tabs" role="tablist" hidden></div><div id="view"><p class="mute">Зовём щенков…</p></div></main>
 <div id="toast" role="status" hidden></div>
 <dialog id="nd" aria-labelledby="ndt"><h2 id="ndt"></h2><div class="pic" id="ndp"></div><p class="mute" id="nda"></p><label>Как назовём?<input id="ndi" maxlength="14" autocomplete="off"></label><button class="go" id="ndo"></button><button id="ndx">Не сейчас</button></dialog>
 <dialog id="bd" aria-labelledby="bdt"><h2 id="bdt"></h2><div id="stage"><div id="sa"></div><div id="sb"></div><div id="sh"><svg viewBox="0 0 24 24"><path d="M12 21C-4 10 4 1 12 7C20 1 28 10 12 21Z" fill="#E8546E"/></svg></div><div id="sk"></div></div><p id="bdp"></p><button class="go" id="bdo">Дать имя</button><button id="bdx">Потом</button></dialog>
 <dialog id="ad" aria-labelledby="adt"><h2 id="adt"></h2><p id="adp"></p><div class="pickd" id="adl"></div><button class="go" id="ado"></button><button id="adx">Закрыть</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="porody.js?v=10"></script>
-<script src="risunok.js?v=10"></script>
-<script src="vid.js?v=10"></script>
+<script src="porody.js?v=11"></script>
+<script src="risunok.js?v=11"></script>
+<script src="vid.js?v=11"></script>
 <script>
 {
 const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JYsGDjfzDcQDbmW7ADsQKg_gunNi7YG'};
@@ -74,7 +76,8 @@ o.push(`<section class="card"><div><h2>Две свои собаки</h2><p class
 dex(){const n=dex();return `<section class="card"><h2>Открыто ${n} из ${MIX.length}</h2><div class="bar"><i style="width:${n/MIX.length*100}%"></i></div><p class="mute">Этих пород нет в жизни, они появляются только здесь. Под силуэтом написано, какие кланы нужны.</p></section><div class="grid">${MIX.slice().sort((a,b)=>!!S.dex[b.id]-!!S.dex[a.id]||(a.id[0]==='z')-(b.id[0]==='z')).map(b=>{const f=S.dex[b.id],z=b.id[0]==='z';return `<div class="it">${pic(b.id,f?'dog':'shade',f?'':'dark')}<span><b>${f?b.name:z?'Тайный рецепт':'Не открыта'}</b><small>${f?esc(b.about):z?esc(TAY[b.id]):[...b.mix].map(c=>KL[c]).join(' и ')}</small></span></div>`}).join('')}</div>`},
 ach(){const got=AC.filter(a=>S.aches[a[0]]).length;return `<p class="mute">Получено ${got} из ${AC.length}. Награда приходит сразу.</p>`+AC.slice().sort((a,b)=>!!S.aches[b[0]]-!!S.aches[a[0]]).map(([id,t,d,ic,g,l,pr],i)=>{const on=S.aches[id],[a,b]=pr?pr():[0,0],n=AC.findIndex(x=>x[0]===id);return `<section class="card ach ${on?'':'no'}">${ART.medal(n*3+1,ic==='drop'?'gem':ic,on?l:0)}<div><h3>${t}</h3><p class="mute">${d}</p>${on?`<p class="mute">Получена ${new Date(on).toLocaleDateString('ru-RU')}</p>`:`<p class="gold" style="font-weight:700">+${num(g)}</p>${pr&&b>1?`<div class="bar"><i style="width:${Math.min(100,a/b*100)}%"></i></div><p class="mute">${Math.min(a,b)} из ${b}</p>`:''}`}</div></section>`}).join('')}};
 const TB=[['moi','Мои',()=>S.litters.length+S.pups.filter(p=>!big(p)&&!wait(p)).length],['mix','Скрещивание',()=>S.asks.length],['shop','Магазин'],['dex','Каталог'],['ach','Ачивки']];
-const paint=()=>{if(!S)return;$('purse').hidden=$('tabs').hidden=false;$('purse').textContent='Вкусняшки: '+num(S.treats);const sl=$('tabs').scrollLeft;$('tabs').innerHTML=TB.map(([k,t,f])=>{const n=f?.()||0;return `<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${t}${n?`&nbsp;<i>${n}</i>`:''}</button>`}).join('');$('tabs').scrollLeft=sl;const xs=[...$('view').querySelectorAll('.pickd')].map(e=>e.scrollLeft);put($('view'),V[tab]());$('view').querySelectorAll('.pickd').forEach((e,i)=>e.scrollLeft=xs[i]||0)};
+let bk='';const scene=()=>{if(!ART.banner)return;const h=new Date().getHours(),n=h<6||h>=20,d=S?[S.breed,...S.pups.filter(big).map(p=>p.breed).slice(0,3)]:['corgi'],k=[n,...d].join();if(k===bk)return;bk=k;setTimeout(()=>{if(bk===k)$('bp').innerHTML=ART.banner([3,8],d,n)},30)};
+const paint=()=>{if(!S)return;scene();$('purse').hidden=$('tabs').hidden=false;$('purse').textContent='Вкусняшки: '+num(S.treats);const sl=$('tabs').scrollLeft;$('tabs').innerHTML=TB.map(([k,t,f])=>{const n=f?.()||0;return `<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${t}${n?`&nbsp;<i>${n}</i>`:''}</button>`}).join('');$('tabs').scrollLeft=sl;const xs=[...$('view').querySelectorAll('.pickd')].map(e=>e.scrollLeft);put($('view'),V[tab]());$('view').querySelectorAll('.pickd').forEach((e,i)=>e.scrollLeft=xs[i]||0)};
 const go=t=>{tab=t;history.replaceState(null,'','#'+t);paint();scrollTo(0,0);$('tabs').querySelector('[aria-selected=true]')?.scrollIntoView({inline:'center',block:'nearest'})};
 const load=async()=>{const r=await sb.rpc('c_state');if(r.error)throw r.error;S=r.data;at=Date.now();if(S?.fresh?.length){const t='Ачивка: '+S.fresh.map(k=>{const a=AC.find(a=>a[0]===k);return a?`${a[1]} (+${num(a[4])})`:''}).join(', ');setTimeout(()=>{if($('bd').open){const p=document.createElement('p');p.className='gold';p.style.fontWeight=700;p.textContent=t;$('bdp').append(p)}else say(t)},$('bd').open?3600:300)};return S};
 const run=async(f,done)=>{if(busy)return;busy=true;paint();let r;try{r=await f()}catch(e){r={error:e}}if(!r.error&&done)done(r.data);if(r.error){console.error(r.error);say(why(r.error))}try{await load()}catch(e){console.error(e)}busy=false;paint();return r};
@@ -101,7 +104,7 @@ if(d.yes)return answer(S.asks.find(q=>q.id===+d.yes));if(d.no)return run(()=>sb.
 if('self'in d)return run(()=>sb.rpc('c_self',{one:mine,two:second}),born)});
 setInterval(()=>{if(!S||busy)return;let z=false;document.querySelectorAll('[data-t]').forEach(e=>{const p=S.pups.find(p=>p.id===+e.dataset.t),w=p?wait(p):0;if(w)e.textContent=hms(w);else z=true});if(z&&!sure)paint()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&S&&!busy&&!document.querySelector('dialog[open]'))load().then(paint).catch(()=>{})});
-const note=(t,p,href,b)=>put($('view'),`<section class="card"><h2>${t}</h2><p>${p}</p>${href?`<a class="btn go" href="${href}">${b}</a>`:''}</section>`);
+const note=(t,p,href,b)=>{scene();put($('view'),`<section class="card"><h2>${t}</h2><p>${p}</p>${href?`<a class="btn go" href="${href}">${b}</a>`:''}</section>`)};
 (async()=>{try{if(!window.supabase||!ART.baby)throw 0;sb=window.supabase.createClient(CFG.url,CFG.key);const g=await sb.auth.getSession();if(!g.data?.session)return note('Нужна анкета','Заполните анкету или войдите, и щенки ваши.','index.html','Открыть анкету');await load();if(!S)return note('Нужна анкета','Заполните анкету или укажите породу собаки.','index.html','Открыть анкету');if(!S.kind)return note('Какой породы ваша собака?','Сначала укажите её настоящую породу.','index.html#poroda','Выбрать породу');const h=location.hash.slice(1);go(V[h]?h:S.asks.length?'mix':'moi')}catch(e){console.error(e);S=null;note(e?.code==='PGRST202'?'Щенки ещё в пути':'Нет связи',e?.code==='PGRST202'?'База пока не готова, загляните позже.':'Проверьте интернет и обновите страницу.')}})();
 }
 </script>
