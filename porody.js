@@ -21,7 +21,7 @@ poo:{leg:1.02,dep:1,len:.96,tuck:.4,neck:1.05,nt:1.05,hs:1.02,mz:1,md:.8,bulk:.9
 dach:{leg:.36,dep:.92,len:1.55,tuck:.3,neck:.9,nt:1.05,hs:1.1,mz:1.05,md:.86,bulk:1,sz:.58,ear:'long',coat:'smooth',tail:'sabre'},
 shag:{leg:.86,dep:1.08,len:1.06,tuck:0,neck:.7,nt:1.3,hs:1.14,mz:.62,md:1.15,bulk:1.15,sz:.9,ear:'drop',coat:'shaggy',tail:'plume'},
 lsil:{leg:.6,dep:.94,len:1.1,tuck:0,neck:.8,nt:1.1,hs:1.34,mz:.46,md:.9,bulk:.95,sz:.54,ear:'drop',coat:'silk',tail:'over'}};
-const C={w:'#F8F1E3',cr:'#EFDCB6',go:'#DDA558',re:'#C06A33',fo:'#D98A43',fa:'#DDB581',br:'#80502F',li:'#6D432D',bk:'#3A3534',gr:'#8E949A',bl:'#737F8D',si:'#C6C8C5',sa:'#A58A67',ap:'#E9B57F',ta:'#C78345',ma:'#8E3F25',pk:'#C79A8C',sl:'#59606C',ch:'#5A3827',sp:'#B79C73',ye:'#EBCB8B'};
+const C={w:'#F8F1E3',cr:'#EFDCB6',go:'#DDA558',re:'#C06A33',fo:'#D98A43',fa:'#DDB581',br:'#80502F',li:'#6D432D',bk:'#3A3534',gr:'#8E949A',bl:'#737F8D',si:'#C6C8C5',sa:'#A58A67',ap:'#E9B57F',ta:'#C78345',ma:'#8E3F25',pk:'#C79A8C',sl:'#59606C',ch:'#5A3827',sp:'#B79C73',ye:'#EBCB8B',lc:'#A996CF',mn:'#9CCBB3',ro:'#E3A0A8',sk:'#8DBBDD',le:'#F0D674',vi:'#6A5796',tl:'#3F8480',co:'#E58A72'};
 const D=`
 corgi;Вельш-корги пемброк;spitz;fo,w;bib;leg=.42,len=1.4,sz=.62,ear=bat,tail=stub,hs=1.16,mz=.78
 corgik;Вельш-корги кардиган;spitz;sl,w,ta;tri;leg=.42,len=1.48,sz=.64,ear=bat,tail=plume,hs=1.14,mz=.8
@@ -319,4 +319,67 @@ metisb;Метис крупный;mast;ta,bk;mask;ear=button,md=1.1,mz=.76,sz=1.0
 const all={};
 for(const r of D.trim().split('\n')){const[id,name,type,cols,mark,over]=r.split(';'),b={id,name,...TYPE[type],mark:mark||'',c:cols.split(',').map(k=>C[k])};
  for(const o of(over||'').split(',')){const[k,v]=o.split('=');if(k)b[k]=isNaN(+v)?v:+v}all[id]=b}
+// ---------- Кланы: по ним решается, кто родится ----------
+const CLAN={s:'Шпицы и лайки',o:'Пастухи',h:'Охотники',b:'Борзые',u:'Були',m:'Великаны',t:'Терьеры',y:'Крохи',k:'Кудрявые',l:'Коротколапые'},OF={spitz:'s',shep:'o',coll:'o',hound:'h',point:'h',sett:'h',retr:'h',span:'h',sight:'b',bull:'u',staff:'u',mast:'m',terr:'t',wire:'t',toy:'y',lsil:'y',poo:'k',shag:'k',dach:'l'};
+for(const r of D.trim().split('\n')){const[id,,type]=r.split(';'),b=all[id];b.clan=b.leg<=.5&&!'uy'.includes(OF[type])?'l':OF[type]}
+// ---------- Придуманные породы. код;название;сложение от двух складов;цвета;рисунок;отличия;рассказ. Код x+два клана, z — тайный рецепт ----------
+const X=`
+xso;Снежный Пастух;spitz+shep;w,sk;ura;coat=long,tail=plume,ear=prick,eye=blue;Пасёт сугробы и по одному приводит их домой.
+xsh;Лисий Следопыт;spitz+hound;fo,w;bib;ear=bat,tail=plume,coat=double;Берёт след вчерашнего ужина даже через снегопад.
+xsb;Полярная Стрела;spitz+sight;si,w;husky;tail=plumed,ear=prick,coat=feather,eye=blue;Прибегает раньше, чем её позвали.
+xsu;Пухобуль;spitz+staff;ro,w;bib;coat=puffy,ear=tiny,tail=over,mz=.35,leg=.62;Сердится так мягко, что все идут его обнимать.
+xsm;Облачный Медведь;spitz+mast;w,sk;feat;coat=puffy,ear=tiny,tail=over,sz=1.25,mz=.5;Когда он ложится спать, в городе туман.
+xst;Колючий Лис;spitz+wire;co,cr;ura;coat=wire,ear=prick,tail=curl;Снаружи ёжик, внутри лисий план.
+xsy;Зефирный Шпиц;spitz+toy;ro,w;feat;coat=puffy,ear=tiny,tail=over,sz=.4,mz=.36;Весит как облако, лает как звоночек.
+xsk;Кудрявый Сугроб;spitz+poo;w,lc;feat;coat=curls,ear=tiny,tail=over,leg=.8;Зимой его находят только по носу.
+xsl;Низкий Лис;spitz+dach;fo,w;ura;ear=bat,tail=plume,coat=double,leg=.4;Прячет хвост, но хвост всегда выдаёт.
+xoh;Пастуший Нос;shep+hound;ta,sl,w;merle;ear=long,tail=sabre;Собирает стадо по запаху носков.
+xob;Ветропас;coll+sight;sl,w;bib;coat=feather,tail=plumed,ear=semi;Пасёт ветер. Пока ни одного не упустил.
+xou;Пастобуль;shep+staff;gr,sl,w;merle;ear=button,tail=stub,coat=smooth,eye=blue;Овцы слушаются, потому что он садится на дорогу.
+xom;Горный Сторож;shep+mast;vi,cr;feat;coat=mane,ear=drop,tail=plume,sz=1.2;Охраняет горы. Горы до сих пор на месте.
+xot;Бородатый Командир;shep+wire;bl,w;schn;coat=wire,ear=button,tail=sabre;Отдаёт приказы одной бровью.
+xoy;Карманный Пастух;coll+toy;bk,w,ta;tri;coat=feather,ear=wing,tail=over,sz=.42;Пасёт хомяков и очень гордится.
+xok;Овцепёс;shep+poo;cr,bk;mask;coat=curls,ear=drop,tail=pom,leg=.85;Работает под прикрытием: овцы думают, что он свой.
+xol;Пастуший Батон;shep+dach;ta,bk;saddle;ear=prick,tail=sabre,coat=double,leg=.38;Длинный, чтобы охранять стадо сразу с двух сторон.
+xhb;Гончий Ветер;hound+sight;ta,bk,w;hound;ear=long,tail=whip;Догоняет собственное эхо.
+xhu;Нюхобуль;hound+bull;w,li;tick;ear=long,tail=stub,mz=.5,leg=.6;Храпит носом, которым нашёл бы клад.
+xhm;Большой Нос;hound+mast;ma,bk;mask;ear=xlong,tail=sabre,wrk=1,md=1.5;Нос приходит в гости на минуту раньше хозяина.
+xht;Норный Сыщик;hound+terr;w,ta;head;ear=drop,tail=up,sz=.6;Раскрыл дело о пропавшем тапке. Сам и спрятал.
+xhy;Ушастая Кроха;hound+toy;go,cr;feat;ear=xlong,tail=over,coat=feather,sz=.44,mz=.5;На уши можно лечь, как на подушку.
+xhk;Водяной Барашек;retr+poo;tl,w;bib;coat=curls,ear=long,tail=pom;После купания становится вдвое больше.
+xhl;Длинный Нюх;hound+dach;w,sl;tick;ear=long,tail=up,leg=.38;Хвост ещё дома, а нос уже в парке.
+xbu;Турбобуль;sight+staff;co,w;bib;leg=1.02,ear=rose,tail=whip,mz=.7,dep=1.1;Разгоняется за секунду, тормозит об диван.
+xbm;Степной Титан;sight+mast;fa,bk;brind;tail=plumed,coat=feather,sz=1.4,leg=1.2,ear=drop;Одним шагом переходит двор.
+xbt;Стрелохват;sight+wire;gr,bk;grey;coat=wire,ear=button,tail=whip;Ловит мяч до того, как его бросили.
+xby;Карманная Ракета;sight+toy;sk,w;bib;ear=bat,tail=whip,sz=.44,leg=1.15;Помещается в карман, но не хочет.
+xbk;Кудрявая Молния;sight+poo;le,w;feat;coat=curls,ear=longs,tail=pom,leg=1.18;Сверкает и пахнет шампунем.
+xbl;Скоростная Сарделька;sight+dach;re,cr;ura;leg=.44,len=1.62,ear=rose,tail=whip,mz=1.2;Обгоняет всех на поворотах: её просто больше.
+xum;Булозавр;staff+mast;tl,mn;feat;ear=rose,tail=sabre,wrk=2,hs=1.35,leg=.72;Учёные спорят, но он уже съел их записи.
+xut;Бультерыч;staff+wire;bk,cr;schn;coat=wire,ear=button,tail=up;Ворчит по утрам, пока не выпьет водички.
+xuy;Малыш Силач;staff+toy;lc,w;bib;sz=.46,hs=1.5,ear=rose,tail=up,leg=.6;Поднимает палку вдвое длиннее себя.
+xuk;Плюшевый Буль;staff+poo;br,cr;feat;coat=curls,ear=puff,tail=stub,mz=.42,leg=.62;Его чаще других пытаются забрать с витрины.
+xul;Буль-Табурет;staff+dach;fa,w;bib;leg=.34,ear=rose,tail=stub,mz=.45,hs=1.3;Очень устойчивый. На него ставят чай.
+xmt;Усатый Великан;mast+wire;gr,si;schn;coat=wire,ear=button,tail=sabre,sz=1.24;Усы приходится стричь садовыми ножницами.
+xmy;Карманный Медведь;mast+toy;br,cr;ura;coat=puffy,ear=tiny2,tail=stub,sz=.44,mz=.4;Рычит басом, спит в шапке.
+xmk;Мамонтёнок;mast+shag;ma,br;feat;coat=shaggy,ear=drop,tail=plume,sz=1.25;Последний раз такого видели в ледниковый период.
+xml;Диванный Мастиф;mast+dach;fa,bk;mask;leg=.34,ear=drop,tail=sabre,wrk=1,hs=1.3;Лёг один раз, и мебель больше не нужна.
+xty;Вредная Искра;terr+toy;co,bk;mask;sz=.42,ear=prick,tail=up,coat=smooth;Маленькая, но выключателя нет.
+xtk;Ёршик;wire+poo;mn,cr;feat;coat=curls,ear=semi,tail=up,sz=.6;Отлично чистит углы под кроватью.
+xtl;Норный Экспресс;terr+dach;w,re;head;coat=wire,leg=.38,ear=button,tail=up;Следующая остановка: чужая грядка.
+xyk;Одуванчик;toy+poo;le,w;feat;coat=puffy,ear=puff,tail=pom,sz=.4,mz=.4;Не дуйте на него, пожалуйста.
+xyl;Сосисочка;toy+dach;ro,ma;ears;leg=.34,sz=.42,ear=long,tail=up,mz=.7;Целиком входит в булочку. Проверено.
+xkl;Кудрявый Батон;poo+dach;ap,w;bib;coat=curls,leg=.36,ear=puff,tail=pom;Свежий, мягкий, просыпается к шести утра.
+zchi;Чихуа Буль;toy+bull;bl,w;bib;ear=bat,sz=.42,hs=1.62,mz=.22,leg=.6,bulk=1.35,tail=stub,dome=1;Думает, что он огромный. Никто не решается спорить.
+zode;Одесский Аристократ;lsil+sight;w,sk;part;coat=silk,ear=longs,tail=plumed,leg=1.15,sz=.86;Гуляет по Дерибасовской и здоровается первым.
+zyin;Инь-Ян;spitz+shag;w,bk;half;coat=puffy,ear=tiny,tail=over,sz=.86;Одна половина хочет гулять, другая уже гуляет.
+zdom;Домино;point+coll;w,bk;spots;coat=feather,ear=semi,tail=plume;Точки можно сосчитать, но каждый раз выходит по-разному.
+zdog;Великая Кроха;mast+toy;go,bk;blot;leg=1.3,sz=1.3,ear=bat,hs=1.2,mz=.34,tail=up,tuck=.8;Дог снаружи, чихуахуа по характеру.`;
+const NUM=['leg','dep','len','tuck','neck','nt','hs','mz','md','bulk','sz'];
+for(const r of X.trim().split('\n')){const[id,name,ty,cols,mark,over,about]=r.split(';'),[p,q]=ty.split('+').map(t=>TYPE[t]),b={id,name,...p,mark,c:cols.split(',').map(k=>C[k]),mix:id[0]==='x'?id.slice(1):'?',about};for(const k of NUM)b[k]=+((p[k]+q[k])/2).toFixed(3);
+ for(const o of over.split(',')){const[k,v]=o.split('=');b[k]=isNaN(+v)?v:+v}all[id]=b}
+// Тайные рецепты: загадки для каталога
+const HINT={zchi:'Самая маленькая и любой буль',zode:'Хозяйка Одессы и русская красавица с длинным носом',zyin:'Белая улыбка с севера и чёрный клубок верёвок',zdom:'Сто один повод и умный пастух',zdog:'Самый высокий и самая маленькая'};
+window.KLANY=CLAN;window.TAINY=HINT;
+// ---------- Магазин щенков ----------
+window.LAVKA={pom:400,shiba:900,husky:1200,samo:1500,gsd:800,collie:900,aussie:1200,lab:500,beagle:500,cocker:600,dalm:1000,whip:700,borzoi:1800,french:700,bulter:900,bully:1000,bernese:1500,newf:1800,dane:2000,jack:400,westie:500,zwer:600,chihua:500,yorkie:600,odis:800,poodlet:700,puli:1600,taksa:400,corgi:800,basset:900};
 return all})();

@@ -41,19 +41,17 @@ dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);paddi
 <div id="news" role="status" hidden></div>
 <div id="vis" hidden><div><h1 id="vn"></h1><p class="mute" id="vm" role="status"></p></div><button data-do="pet"></button><button data-do="gift"></button><button data-do="steal"></button><button class="go" id="back">Домой</button></div>
 <div id="home" style="display:grid;gap:12px" hidden><div class="lv"><h1 id="name"></h1><b id="lvl"></b></div><div class="bar" aria-hidden="true"><i id="fill"></i></div><button class="go" id="take"></button><p class="mute" id="msg" role="status"></p><section id="tasks" aria-labelledby="tkh"></section>
-<div class="tiles"><button id="wheel"></button><button id="guest">В гости<small>к друзьям</small></button><button id="deco">Двор<small>обустроить</small></button><button id="pup"></button><button id="dig"></button><button id="soon" disabled>Новая игра<small>скоро</small></button></div>
+<div class="tiles"><button id="wheel"></button><button id="guest">В гости<small>к друзьям</small></button><button id="deco">Двор<small>обустроить</small></button><a class="btn" id="pup" href="shenki.html"></a><button id="dig"></button><button id="soon" disabled>Новая игра<small>скоро</small></button></div>
 <button id="up"></button></div>
 <div id="edit" hidden><div><h1>Ваш двор</h1><p class="mute" id="em" role="status"></p></div><button class="go" id="save">Готово</button><div id="goods"></div></div>
 <div id="gate" style="display:grid;gap:12px"><h1 id="gt">Открываем калитку…</h1><p id="gp"></p><a class="btn go" id="ga" href="index.html" hidden>Открыть анкету</a></div>
 </section>
-<dialog id="pick" aria-labelledby="pt"><h2 id="pt">Новый щенок</h2><div id="pp" style="width:180px;margin:10px auto"></div><label style="display:block">Имя щенка<input id="nmi" maxlength="14" autocomplete="off" placeholder="Например, Кекс"></label><button class="go" id="ok" style="margin-top:12px">Берём</button><button id="no" style="width:100%;margin-top:8px">Закрыть</button></dialog>
 <dialog id="wd" aria-labelledby="wt"><h2 id="wt">Барабан удачи</h2><p class="mute" style="margin-top:6px">Одно вращение в день, всегда бесплатно. Пустых секторов нет.</p><div id="wb"><canvas id="wc" width="720" height="720" role="img" aria-label="Барабан с призами"></canvas><i id="wp"></i></div><div id="wr" role="status"></div><button class="go" id="wgo">Крутить</button><details><summary>Какие шансы</summary><p class="mute">30 вкусняшек: 26%. 50: 20%. 80: 20%. 150: 8%. 500: 2%. Вещь для двора: 12%. Полная миска: 8%. Статуэтка: 4%. Если вещи или статуэтки уже все собраны, вместо них 150 или 300 вкусняшек.</p></details><button id="wx" style="width:100%;margin-top:8px">Закрыть</button></dialog>
-<dialog id="pd" aria-labelledby="pdt"><h2 id="pdt">Щенки</h2><p class="mute" style="margin-top:6px">Щенка кормят раз в 6 часов. После 8 кормлений он вырастет и будет добавлять 25 вкусняшек в каждую миску.</p><div id="pl" style="margin:12px 0"></div><p id="pm" role="status" style="margin:0 0 12px"></p><button class="go" id="pnew"></button><button id="px" style="width:100%;margin-top:8px">Закрыть</button></dialog>
 <dialog id="fr" aria-labelledby="frt"><h2 id="frt">К кому в гости?</h2><p class="mute" style="margin-top:6px">У каждого друга раз в день можно погладить собаку, оставить подарок и стащить сосиску.</p><div id="frs" style="margin:12px 0"></div><button id="frx" style="width:100%">Закрыть</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="porody.js?v=9"></script>
-<script src="risunok.js?v=9"></script>
-<script src="vid.js?v=9"></script>
+<script src="porody.js?v=10"></script>
+<script src="risunok.js?v=10"></script>
+<script src="vid.js?v=10"></script>
 <script>
 {
 const CFG={url:'https://austtqfbwhmsmylwcdnp.supabase.co',key:'sb_publishable_JYsGDjfzDcQDbmW7ADsQKg_gunNi7YG'};
@@ -64,12 +62,12 @@ const hms=s=>{s=Math.ceil(s);return Math.floor(s/3600)+':'+two(Math.floor(s/60)%
 const word=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'вкусняшку':a>1&&a<5&&(b<12||b>14)?'вкусняшки':'вкусняшек'};
 const why=e=>e?.code==='P0001'?e.message:'Нет связи. Попробуйте ещё раз.';
 const since=()=>(Date.now()-at)/1000,digLeft=()=>Math.max(0,K.dig-since()),hungry=()=>(K.pups||[]).filter(p=>p.cares<8&&p.wait-since()<=0);
-const scene=()=>{const D=V||K,h=new Date().getHours(),n=h<6||h>=20,full=V?V.full:!K?.breed||!left(),Y={yard:E?E.items:D?.yard||[],pups:D?.pups||[],dig:V?null:K?.dig==null?null:digLeft()>0?1:0},k=[D?.breed,D?.level,n,full,JSON.stringify(Y.yard),Y.pups.map(p=>p.breed+p.cares),Y.dig].join();if(k===shown||!ART.kennel)return;shown=k;$('pic').innerHTML=ART.kennel(D?.breed||'corgi',D?.level||1,n,full,Y).replace('<svg ','<svg style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true" ')};
+const scene=()=>{const D=V||K,h=new Date().getHours(),n=h<6||h>=20,full=V?V.full:!K?.breed||!left(),Y={yard:E?E.items:D?.yard||[],pups:D?.pups||[],dig:V?null:K?.dig==null?null:digLeft()>0?1:0},k=[D?.breed,D?.level,n,full,JSON.stringify(Y.yard),Y.pups.map(p=>p.breed+p.cares+p.out),Y.dig].join();if(k===shown||!ART.kennel)return;shown=k;$('pic').innerHTML=ART.kennel(D?.breed||'corgi',D?.level||1,n,full,Y).replace('<svg ','<svg style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true" ')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const paint=()=>{scene();const on=!!K?.breed&&!!K.kind;$('home').hidden=!on||!!V||!!E;$('vis').hidden=!V;$('edit').hidden=!E;$('yard').classList.toggle('editing',!!E);$('purse').hidden=$('tap').hidden=!on;$('gate').hidden=on;if(!on)return;
 const nw=V||E?[]:(K.news||[]);$('news').hidden=!nw.length;const nk=JSON.stringify(nw)+busy;if($('news').dataset.k!==nk){$('news').dataset.k=nk;$('news').innerHTML=nw.map(v=>{const n=esc(v.dog);return (v.stole&&!v.chased?`<div><span>${n} тащит вашу сосиску!</span><button data-chase="${v.id}" ${busy?'disabled':''}>Догнать</button></div>`:'')+(v.gift?`<div>${n} дарит вам 50 вкусняшек</div>`:'')+(v.pet?`<div>${n} гладит вашу собаку</div>`:'')}).join('')+`<button data-seen ${busy?'disabled':''}>Понятно</button>`}
 const tile=(i,t,sm,hot)=>{const h=t+`<small>${sm}</small>`;if($(i).dataset.h!==h){$(i).dataset.h=h;$(i).innerHTML=h}$(i).classList.toggle('hot',!!hot)};
-tile('wheel','Барабан',K.spin?'крутите!':'завтра снова',K.spin);const hg=hungry().length;tile('pup','Щенки',hg?'пора кормить':K.pups?.length?'сыты':'завести',hg);tile('dig','Клад',K.dig==null?'искать':digLeft()>0?hms(digLeft()):'выкопан!',K.dig!=null&&digLeft()<=0);$('dig').disabled=busy||K.dig!=null&&digLeft()>0;
+tile('wheel','Барабан',K.spin?'крутите!':'завтра снова',K.spin);const hg=hungry().length;tile('pup','Щенки',K.mix?`новое: ${K.mix}`:hg?'пора кормить':'и скрещивание',K.mix||hg);tile('dig','Клад',K.dig==null?'искать':digLeft()>0?hms(digLeft()):'выкопан!',K.dig!=null&&digLeft()<=0);$('dig').disabled=busy||K.dig!=null&&digLeft()>0;
 const T=K.tasks,th=JSON.stringify(T)+busy;$('tasks').hidden=!T;if(T&&$('tasks').dataset.h!==th){$('tasks').dataset.h=th;const n=T.list.filter(x=>T.done.includes(x)).length;$('tasks').innerHTML=`<h2 id="tkh">Задания дня: ${n} из 3</h2><ul>${T.list.map(x=>`<li class="${T.done.includes(x)?'ok':''}">${{bowl:'Собрать миску',spin:'Покрутить барабан',dig:'Отправить собаку за кладом',pup:'Покормить щенка',visit:'Зайти к другу и погладить собаку'}[x]}</li>`).join('')}</ul>`+(T.claimed?`<p class="mute">Сундучок открыт. Дней подряд: ${T.streak}. Завтра будет новый.</p>`:n===3?`<button class="hot" data-chest ${busy?'disabled':''}>Открыть сундучок: +${T.gift}</button>`:`<p class="mute">За все три сундучок: +${T.gift}. ${T.streak?`Дней подряд: ${T.streak}.`:'Каждый день подряд он богаче.'}</p>`)}
 $('purse').textContent='Вкусняшки: '+num(K.treats);if(E)return goods();
 $('purse').textContent='Вкусняшки: '+num(K.treats);if(V){$('vn').textContent='В гостях: '+V.dog;$('vm').textContent=told||`${ART.name(V.breed)}, уровень ${V.level}. Хозяин: ${V.owner}`;
@@ -87,10 +85,6 @@ const run=async(f,done)=>{if(busy)return;busy=true;told='';paint();let r;try{r=a
 $('take').onclick=()=>run(()=>sb.rpc('k_collect'),n=>{told='Спасибо! Миска наполнится через 4 часа.';hop();for(let i=0;i<5;i++)setTimeout(()=>fly(i?HEART:'+'+n,(i-2)*34,34+i*7),i*90);navigator.vibrate?.(80)});
 $('up').onclick=()=>run(()=>sb.rpc('k_up'),n=>{told=`Уровень ${n}! Во дворе появилось: ${ART.perk?.[n]||'кое-что новое'}.`;hop();for(let i=0;i<9;i++)setTimeout(()=>fly('★',(i-4)*30,30+i*5),i*60);navigator.vibrate?.([80,60,160])});
 $('tap').onclick=()=>{hop();fly(HEART,Math.random()*80-40,44+Math.random()*12)};
-// ---------- Новый щенок ----------
-const open=()=>{$('nmi').value='';$('nmi').placeholder='Например, Кекс';$('pp').innerHTML=ART.baby(K.breed);$('pt').textContent='Новый щенок: '+ART.name(K.breed);$('pick').showModal()};
-$('no').onclick=()=>$('pick').close();
-$('ok').onclick=()=>{const nm=$('nmi').value.trim();if(!nm){$('nmi').focus();$('nmi').placeholder='Сначала придумайте имя';return}$('pick').close();run(()=>sb.rpc('k_pup',{title:nm}),()=>{told=`${nm} уже во дворе! Покормите щенка в разделе «Щенки».`;hop();scrollTo(0,0)})};
 // ---------- Барабан ----------
 {const PZ=[['30','#E9B949'],['вещь','#5E9CC4','<path d="M-20-6H20V20H-20Z" fill="#D8503F"/><path d="M-24-16H24V-4H-24Z" fill="#E77A5E"/><path d="M-5-16H5V20H-5Z" fill="#FFF0C2"/><path d="M0-16C-18-34-24-16 0-16C24-16 18-34 0-16" fill="none" stroke="#FFF0C2" stroke-width="5"/>'],['80','#6FAE68'],['миска','#C97BA0','<g fill="#A9683A"><circle cx="-10" cy="-10" r="7"/><circle cx="9" cy="-11" r="7"/><circle cx="-1" cy="-16" r="8"/></g><path d="M-24-6H24L30 16Q0 24-30 16Z" fill="#CF5148"/>'],['50','#E0804F'],['статуэтка','#7A62B8','<path d="M0-24L7-8L24-7L11 4L15 21L0 12L-15 21L-11 4L-24-7L-7-8Z" fill="#FFD66B"/>'],['150','#3F8F83'],['500','#BE5140']],TAU=Math.PI*2,A=TAU/8;let rot=0,drawn=false,free=false;
 const draw=()=>{if(drawn||!window.KIST)return;drawn=true;const K0=window.KIST,V0=window.DVOR,pg=new K0.Page(240,240,3,120,120,'барабан'),arc=(r0,r1,a,b)=>{const p=new Path2D();p.arc(0,0,r1,a,b);p.arc(0,0,r0,b,a,true);p.closePath();return p};
@@ -131,14 +125,6 @@ $('pic').addEventListener('pointerdown',e=>{if(!E||busy)return;const n=e.target.
 const q=n?E.items.find(q=>q.id===n.dataset.d):E.items.filter(q=>ART.decor[q.id]).map(q=>[Math.hypot(q.x-x,q.y-20-y),q]).filter(a=>a[0]<34).sort((a,b)=>a[0]-b[0])[0]?.[1];if(!q)return;e.preventDefault();const g=$('pic').querySelector(`[data-d="${q.id}"]`);d={q,g,dx:q.x-x,dy:q.y-y};g.classList.add('hold');$('pic').setPointerCapture(e.pointerId)});
 $('pic').addEventListener('pointermove',e=>{if(!d)return;const[x,y]=at2(e);d.q.x=Math.round(Math.max(10,Math.min(350,x+d.dx)));d.q.y=Math.round(Math.max(212,Math.min(324,y+d.dy)));d.g.setAttribute('transform',`translate(${d.q.x} ${d.q.y})`)});
 for(const v of['pointerup','pointercancel'])$('pic').addEventListener(v,()=>{if(d){d=null;shown='';paint()}})}
-// ---------- Щенки ----------
-const pups=()=>{const P=K.pups||[],n=P.length,cost=[200,600,1500][n],need=[1,4,7][n];
-$('pl').innerHTML=P.map(p=>{const w=Math.max(0,p.wait-since()),big=p.cares>=8;return `<div class="row">${ART.dog(p.breed,130)}<div><b>${esc(p.name)}</b><span class="mute">${big?'Уже большая собака: +25 к миске':`Кормлений: ${p.cares} из 8`}</span><div class="bar"><i style="width:${p.cares*12.5}%"></i></div></div>${big?'':`<button data-f="${p.id}" class="${w?'':'hot'}" ${w||busy?'disabled':''}>${w?hms(w):'Кормить'}</button>`}</div>`}).join('');
-$('pnew').hidden=n>=3;$('pnew').disabled=busy||K.level<need||K.treats<cost;$('pnew').textContent=n>=3?'':K.level<need?`Место откроется на ${need} уровне`:K.treats<cost?`Щенок за ${num(cost)}: не хватает ${num(cost-K.treats)}`:`Завести щенка за ${num(cost)}`};
-$('pup').onclick=()=>{$('pm').textContent='';pups();$('pd').showModal()};$('px').onclick=()=>$('pd').close();
-$('pl').onclick=e=>{const id=+e.target.closest('[data-f]')?.dataset.f;if(!id)return;const nm=K.pups.find(p=>p.id===id).name;run(()=>sb.rpc('k_care',{pup:id}),n=>{$('pm').textContent=n>=8?`${nm}: теперь это большая собака! К каждой миске +25.`:`${nm} виляет хвостом. До взрослой собаки осталось кормлений: ${8-n}.`;told='';navigator.vibrate?.(60)}).then(()=>{if(told)$('pm').textContent=told;told='';pups();paint()})};
-$('pnew').onclick=()=>{$('pd').close();open()};
-setInterval(()=>{if($('pd').open)pups()},1000);
 setInterval(()=>{if(K?.breed&&!busy)paint()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&K&&!busy&&!E)load().then(paint).catch(()=>{})});
 scene();
